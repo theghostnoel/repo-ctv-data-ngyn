@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Quản lý cộng tác viên, phân phối data và theo dõi hiệu suất với Google Sheets riêng tư.">
+<title>CTV DATA MANAGEMENT</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;450;500;550;600;650;700;750;800&display=swap');
+:root{--blue:#3865ef;--ink:#17243d;--muted:#7a859a;--line:#e9edf4;--bg:#f7f9fd;--purple:#8957e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px 'Be Vietnam Pro',system-ui,sans-serif}
+button,input,select,textarea{font:inherit}
+button,a{touch-action:manipulation}
+button{cursor:pointer;transition:.18s}
+button:hover{filter:brightness(.97);transform:translateY(-1px)}
+button:disabled{cursor:not-allowed;opacity:.55}
+button:focus-visible,a:focus-visible{outline:3px solid #aabfff;outline-offset:3px}
+a{color:var(--blue);text-decoration:none}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+aside{width:246px;position:fixed;inset:0 auto 0 0;background:#fff;border-right:1px solid var(--line);padding:30px 19px;display:flex;flex-direction:column;z-index:20}
+.brand{display:flex;align-items:center;gap:11px;padding:0 9px 34px}
+.brandmark{display:grid;place-items:center;width:40px;height:40px;color:white;border-radius:12px;background:var(--blue);box-shadow:0 5px 12px #3865ef25}
+.brandmark svg{width:25px;height:25px}
+.brand strong{font-size:17px;letter-spacing:-.6px}
+.brand small{display:block;color:#8792a6;font-size:10px;letter-spacing:1.7px;margin-top:3px}
+.navlabel{font-size:11px;color:#a1aaba;letter-spacing:1.2px;padding:0 15px;margin:11px 0}
+.navbtn{background:none;border:0;display:flex;align-items:center;gap:12px;width:100%;padding:14px 14px;text-align:left;border-radius:9px;color:#718096;font-size:14px;font-weight:500;margin:3px 0;position:relative}
+.navbtn.active{background:#edf2ff;color:var(--blue)}
+.navbtn.active:before{content:'';position:absolute;left:0;width:3px;height:23px;background:var(--blue);border-radius:0 3px 3px 0}
+.navbtn .count{margin-left:auto;background:#e8edfa;padding:2px 6px;border-radius:5px;font-size:11px}
+.sidebar-bottom{margin-top:auto}
+.privatecard{margin:20px 7px;padding:16px 13px;background:linear-gradient(130deg,#f1f5ff,#f4f0ff);border:1px solid #e8eafa;border-radius:12px}
+.privatecard svg{color:var(--blue);margin-bottom:9px}
+.privatecard strong{display:block;font-size:12px}
+.privatecard p{font-size:12px;line-height:1.8;color:#7b86a1;margin:7px 0 0}
+.profile{display:flex;gap:10px;align-items:center;border-top:1px solid var(--line);padding:19px 8px 0}
+.avatar{width:35px;height:35px;background:#ede8ff;border-radius:50%;display:grid;place-items:center;color:#8761cd;font-size:12px;font-weight:700;flex-shrink:0}
+.profile strong{font-size:14px;display:block}
+.profile small{font-size:11px;color:#8993a7}
+.profile button{background:none;border:0;color:#9ba5b4;margin-left:auto;padding:5px}
+main{margin-left:246px}
+header{height:82px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 39px}
+.breadcrumbs{font-size:12px;color:#9aa3b4}
+.breadcrumbs b{color:#55627a;font-weight:500;margin-left:14px}
+.headright{display:flex;align-items:center;gap:18px;color:#9aa3b4}
+.headright span{font-size:12px}
+.headright button,.mobile-toggle{background:none;border:0;color:#7e8ba3}
+.headright .avatar{width:31px;height:31px}
+.content{padding:32px 39px;max-width:1600px;margin:auto}
+.pagehead{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:25px}
+h1{font-size:25px;letter-spacing:-.9px;margin:0 0 9px;font-weight:700}
+.subtitle{font-size:13px;color:var(--muted);line-height:1.8;margin:0}
+.controls{display:flex;align-items:center;gap:10px}
+.btn{border:1px solid #e0e6f0;padding:10px 15px;border-radius:8px;background:white;color:#5e6b84;font-weight:500;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn svg{width:16px;height:16px}
+.primary{color:white;background:var(--blue);border-color:var(--blue);box-shadow:0 3px 6px #3865ef15}
+.danger{color:#d44d5f;background:#fff4f5;border-color:#ffdce1}
+select{appearance:none;padding:10px 34px 10px 12px;border-radius:8px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%237889a3' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;border:1px solid #e0e6f0;color:#5e6b84;font-size:14px}
+.welcome{position:relative;overflow:hidden;background:linear-gradient(110deg,#edf2ff 0%,#f1efff 75%,#f4f2ff);border:1px solid #e4e8fc;border-radius:13px;padding:24px 26px;display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;gap:20px}
+.welcome h2{font-size:17px;margin:0 0 9px;letter-spacing:-.4px}
+.welcome p{color:#7984a1;font-size:13px;margin:0;max-width:530px;line-height:1.9}
+.welcome .decor{position:absolute;right:23%;bottom:-32px;opacity:.5;color:#b7bafa;transform:rotate(-12deg)}
+.decor svg{width:150px;height:150px;stroke-width:.6}
+.welcome .btn{z-index:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin:0 0 23px}
+.stat{border:1px solid var(--line);background:white;border-radius:12px;padding:20px 20px 16px;min-height:151px}
+.stat-top{display:flex;align-items:center;justify-content:space-between;color:#7c879b;font-size:13px}
+.iconbox{height:33px;width:33px;border-radius:9px;display:grid;place-items:center;background:var(--tint);color:var(--accent)}
+.iconbox svg{height:18px;width:18px}
+.number{font-size:30px;font-weight:650;letter-spacing:-1px;margin:10px 0 7px}
+.stat small{font-size:12px;color:#9ba4b4}
+.stat small b{color:var(--accent);font-weight:500}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.panelhead{display:flex;align-items:center;justify-content:space-between;padding:22px 23px;gap:14px}
+.panelhead h2{font-size:16px;letter-spacing:-.25px;margin:0}
+.panelhead p{font-size:13px;color:#97a0b2;margin:7px 0 0}
+.tiny{font-size:13px;color:#8d97a9}
+.grid2{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;margin-bottom:23px}
+.tag{font-size:12px;padding:5px 9px;border-radius:5px;background:#f3f5f9;color:#8893a8;display:inline-block}
+.tag.approved,.tag.Completed{background:#eaf8f0;color:#299867}
+.tag.pending,.tag.Pending,.tag.Processing{background:#fff6df;color:#ba861e}
+.tag.locked,.tag.rejected,.tag.Failed,.tag.Needs{background:#fff0f2;color:#d86376}
+.emptychart{height:195px;position:relative;margin:0 24px 14px;display:grid;place-items:center;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0px,transparent 47px,#f1f3f8 48px,#f1f3f8 49px)}
+.chartmessage{position:relative;z-index:1;text-align:center;background:#ffffffdc;padding:19px 26px;border:1px dashed #e2e7f0;border-radius:10px}
+.chartmessage svg{width:25px;height:25px;color:#b3bfd8}
+.chartmessage p{font-size:12px;color:#99a3b5;margin:10px 0 0}
+.chartfoot{display:flex;justify-content:space-between;margin:0 25px 22px;font-size:9px;color:#adb5c4}
+.legend{display:flex;gap:18px;padding:0 23px 16px;font-size:13px;color:#8d98ab}
+.legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:6px}
+.donutwrap{display:flex;justify-content:center;align-items:center;padding:6px 0 22px}
+.donut{width:150px;height:150px;border-radius:50%;background:conic-gradient(#eef1f7 0 100%);position:relative;display:grid;place-items:center}
+.donut:before{content:'';position:absolute;inset:16px;border-radius:50%;background:white}
+.donut div{position:relative;text-align:center}
+.donut strong{font-size:26px;letter-spacing:-.8px}
+.donut small{display:block;color:#9ba4b4;font-size:10px;margin-top:5px}
+.statuslegend{margin:0 24px 21px}
+.statuslegend div{display:flex;justify-content:space-between;margin:13px 0;font-size:13px;color:#7c889d}
+.statuslegend i{width:7px;height:7px;display:inline-block;border-radius:2px;margin-right:9px}
+.statuslegend b{color:#52617d;font-weight:500}
+.tabletools{display:flex;align-items:center;gap:10px}
+.search{border:1px solid var(--line);border-radius:7px;display:flex;align-items:center;padding:8px 10px;gap:8px;color:#a0aabd}
+.search svg{width:15px;height:15px}
+.search input{border:0;outline:0;width:160px;color:#5d6b82;font-size:13px;background:transparent}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+th{font-weight:500;background:#fafbfd;color:#8e99ab;text-align:left;padding:14px 17px;border-block:1px solid var(--line)}
+td{padding:16px 17px;border-bottom:1px solid #f0f3f8;color:#6d7a91}
+td strong{color:#4d5c76;font-weight:550}
+.tablewrap{overflow:auto}
+.empty{padding:39px 20px;text-align:center}
+.empty .emptyicon{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;margin:auto auto 13px;background:#f2f5fc;color:#a4b4d5}
+.empty h3{font-size:14px;margin:0 0 7px;font-weight:500;color:#6c7891}
+.empty p{font-size:12px;color:#a0a9b8;margin:0;line-height:1.9}
+.tablebottom{display:flex;justify-content:space-between;align-items:center;padding:15px 22px;color:#9ba4b4;font-size:13px}
+.rankempty{display:flex;align-items:center;gap:15px;padding:23px;border-top:1px solid var(--line)}
+.rankempty .iconbox{background:#fff6e2;color:#d5a444}
+.rankempty p{font-size:12px;color:#8b96aa;margin:0;line-height:1.8}
+.setupbar{display:flex;align-items:center;gap:10px;border:1px solid #e7e4fa;background:#f7f5ff;color:#8e82ad;padding:11px 15px;border-radius:8px;font-size:12px;margin-top:23px}
+.setupbar svg{width:16px;height:16px;color:#9b88d1}
+.setupbar button{margin-left:auto;border:0;background:none;color:#7f6aad;font-size:11px}
+footer{color:#a6aebd;display:flex;justify-content:space-between;font-size:12px;padding:22px 0 3px;gap:12px}
+.copyright{cursor:pointer;user-select:none}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:0 25px 25px}
+.field{display:flex;flex-direction:column;gap:9px;font-size:14px;color:#64718b}
+.field input,.field select,.field textarea{width:100%;font-size:14px;border:1px solid #dfe5ef;padding:12px;border-radius:8px;color:#43526b;background-color:#fff}
+.field textarea{line-height:1.7;resize:vertical}
+.field small{font-size:12px;line-height:1.8;color:#9aa3b3}
+.full{grid-column:1/-1}
+.check{display:flex;gap:10px;font-size:14px;color:#66758f;align-items:center;line-height:1.9}
+.check input{width:17px;height:17px;accent-color:var(--blue)}
+.note{font-size:12px;line-height:1.9;padding:16px 20px;background:#f4f7ff;border-radius:9px;color:#7b88a5}
+.modalback{position:fixed;inset:0;background:#111e405c;backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:80;padding:20px}
+.modal{background:white;border-radius:17px;max-width:650px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 24px 80px #17243d30}
+.modal.modal-lg{max-width:820px}
+.focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;background:#f7f9fe;border:1px solid #e4e9f6;border-radius:12px;padding:18px;margin-bottom:20px}
+.focus-item span{display:block;font-size:11px;color:#8490a6;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.focus-item strong{font-size:15px;color:#17243d;word-break:break-word}
+.copy-pill{border:1px solid #d6e0f5;background:#fff;color:var(--blue);border-radius:6px;padding:3px 9px;font-size:12px;margin-left:8px}
+.status-pills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.status-pill{border:1.5px solid #dfe5ef;background:#fff;color:#5e6b84;padding:12px 10px;border-radius:10px;font-size:13px;font-weight:500;text-align:center}
+.status-pill.active[data-val='Chưa liên hệ']{border-color:#e99a54;background:#fff6e5;color:#ba7816}
+.status-pill.active[data-val='Đã liên hệ']{border-color:#32ad91;background:#e6f8f2;color:#1e876e}
+.status-pill.active[data-val='Không có Zalo']{border-color:#8957e8;background:#f3edff;color:#6c3fd1}
+@media(max-width:640px){.focus-grid{grid-template-columns:1fr}.status-pills{grid-template-columns:1fr}}
+.modalhead{display:flex;justify-content:space-between;align-items:center;padding:24px 27px;border-bottom:1px solid var(--line)}
+.modalhead h2{font-size:18px;margin:0;letter-spacing:-.5px}
+.close{border:0;background:#f3f5f9;border-radius:50%;width:29px;height:29px;color:#8690a3;font-size:20px}
+.modalbody{padding:24px 27px}
+.step{display:flex;gap:15px;padding:14px 0}
+.stepnum{background:#eef2ff;color:#5c7bf0;font-size:12px;font-weight:600;min-width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.step h3{font-size:14px;margin:2px 0 8px}
+.step p{font-size:12px;line-height:1.9;color:#8994a8;margin:0 0 10px}
+.step .btn{font-size:12px}
+.toast{position:fixed;right:24px;bottom:24px;background:#17243d;color:white;padding:16px 21px;border-radius:10px;max-width:430px;z-index:110;font-size:13px;line-height:1.8;box-shadow:0 7px 30px #18244025}
+.toast.error{background:#a83a51}
+.hidden{display:none!important}
+.mobile-toggle{display:none}
+.progress{height:5px;border-radius:4px;background:#edf1f8;min-width:70px;overflow:hidden}
+.progress b{display:block;height:100%;background:var(--blue)}
+.barchart{display:flex;align-items:end;justify-content:space-around;height:195px;margin:0 25px 15px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to top,transparent 0,transparent 47px,#f2f4f8 48px,#f2f4f8 49px)}
+.barpair{height:100%;width:9%;display:flex;align-items:end;gap:4px;position:relative}
+.barpair i{flex:1;background:#6486f4;border-radius:4px 4px 0 0;min-height:0}
+.barpair small{position:absolute;bottom:-21px;left:0;font-size:9px;color:#9aa5b8;width:100%;text-align:center}
+.alert{padding:14px 18px;background:#fff8e8;border:1px solid #f6e8c8;border-radius:8px;font-size:12px;color:#a08446;line-height:1.9;margin:0 0 20px}
+.detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.9;color:#6d7990}
+.linkbutton{border:0;background:none;color:var(--blue);font-size:13px;padding:5px}
+.muted{color:#98a2b4}
+.rowactions{display:flex;gap:6px}
+.summaryrows{padding:0 24px 24px}
+.rankrow{display:flex;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.rankrow strong{font-size:14px}
+.rankrow small{font-size:11px;color:#9aa4b5;display:block;margin-top:5px}
+.rankrow>b{margin-left:auto;font-size:13px;color:var(--blue)}
+body.auth-only>aside,body.auth-only>main{display:none!important}
+.loginpage{position:relative;min-height:100dvh;overflow:auto;background:radial-gradient(ellipse at 15% 18%,#e6eaff 0,transparent 40%),radial-gradient(ellipse at 88% 80%,#ece7ff 0,transparent 44%),#f7f9ff;padding:68px 20px 100px;display:grid;place-items:center}
+.loginbox{width:440px;max-width:100%;background:white;border:1px solid var(--line);padding:42px 36px;border-radius:20px;box-shadow:0 20px 80px #3654a40c}
+.loginbox .brand{justify-content:center;padding:0 0 32px}
+.loginbox h1{font-size:23px;line-height:1.5;margin-bottom:12px;text-align:center}
+.loginbox .subtitle{text-align:center;margin-bottom:26px;font-size:14px;line-height:1.9}
+.loginbox .field{margin:18px 0;font-size:14px}
+.loginbox input{font-size:16px;min-height:48px}
+.loginbox .btn{width:100%;padding:13px;font-size:14px}
+.loginbox .primary{min-height:46px;font-size:14px}
+.loginbox .linkbutton{font-size:13px}
+.loginfoot{position:absolute;bottom:28px;text-align:center;width:100%;font-size:12px;color:#a1aabd;line-height:1.8;padding:0 16px}
+.access-steps{display:flex;justify-content:space-between;gap:10px;border-block:1px solid var(--line);padding:18px 0;margin-top:25px;font-size:12px;color:#8293b0}
+.access-note{color:#93a0b8;font-size:12px;line-height:1.9;margin:18px 0 0}
+.access-summary{display:flex;flex-direction:column;gap:8px;padding:18px;background:#f4f7fe;border-radius:10px;margin:24px 0;font-size:14px}
+.access-summary span{font-size:13px;color:#8c99b1}
+.customer-values td{max-width:240px;white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.data-note{white-space:pre-wrap!important;overflow-wrap:anywhere;min-width:180px;max-width:300px}
+.attendance-overview{margin-bottom:23px}
+.attendance-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:0 23px 22px}
+.attendance-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:0 23px 22px}
+.attendance-stats>div{background:#f7f9fe;border-radius:10px;padding:16px}
+.attendance-stats strong{display:block;font-size:26px;color:var(--blue);margin-bottom:7px}
+.attendance-stats span{font-size:13px;color:#6d7a91}
+.attendance-text{white-space:pre-wrap;overflow-wrap:anywhere;min-width:190px;max-width:340px;line-height:1.7}
+.attendance-date{align-items:end;margin-bottom:20px}
+.attendance-date input{max-width:210px}
+@media(min-width:1600px){.content{padding-top:40px}.stat{min-height:150px}}
+@media(max-width:1150px){aside{width:212px}main{margin-left:212px}.content{padding:25px}header{padding:0 25px}.pagehead{align-items:start}.controls{flex-wrap:wrap;justify-content:end}.welcome{padding:20px}.stat{padding:17px 15px}.stat-top{font-size:12px}.navbtn{font-size:13px}.grid2{grid-template-columns:1.4fr 1fr}.tabletools .search{display:none}}
+@media(max-width:800px){aside{transform:translateX(-100%);transition:.2s;width:246px}aside.open{transform:translateX(0);box-shadow:0 0 0 100vw #17243d66}.mobile-toggle{display:block;margin-right:15px}main{margin:0}header{height:65px;padding:0 19px}.breadcrumbs{display:flex;align-items:center}.headright span{display:none}.content{padding:22px 17px}.pagehead{flex-direction:column;gap:17px}h1{font-size:23px}.controls{justify-content:start;width:100%}.controls select{flex:1}.stats{grid-template-columns:repeat(2,1fr);gap:11px}.stat-top{font-size:12px;gap:4px}.stat{padding:16px 12px}.stat small{font-size:11px}.stat-top .iconbox{width:28px;height:28px}.controls .btn,select{font-size:12px}.grid2{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.welcome h2{font-size:16px}.welcome p{font-size:13px}.welcome .decor{right:10px}.panelhead{padding:20px 17px}.panelhead .tabletools{flex-wrap:wrap;justify-content:end}.formgrid{grid-template-columns:1fr;padding:0 18px 22px}.full{grid-column:auto}footer{flex-direction:column;line-height:1.8}.setupbar{align-items:start;line-height:1.8}.setupbar button{white-space:nowrap}.modalbody{padding:18px}.modalhead{padding:20px}.rankempty{padding:20px}.toast{right:15px;left:15px;bottom:15px}.loginfoot{position:fixed;font-size:9px}.headright{gap:10px}.attendance-stats{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 17px 18px}.attendance-actions{padding:0 17px 18px}.attendance-stats>div{padding:13px}}
+@media(max-width:480px){.loginbox{padding:32px 24px}.loginbox h1{font-size:21px}.loginfoot{font-size:11px}}
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 3 9 5v9l-9 5-9-5V8Zm0 9 9-4M3 8l9 5v9M7 5.8l9 5"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="sheet" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8Zm0 0v5h5M8 12h8M8 16h8M12 12v7"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-8 9-8 9S4 17 4 12V6Zm-4 9 3 3 5-6"/></symbol>
+<symbol id="bell" viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5Zm5 3h4"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 7A8 8 0 0 1 19 6l1 6M4 12l1 6a8 8 0 0 0 13.5-1"/></symbol>
+<symbol id="chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="m9 3-.5 3-2.5 1-2.5-1.5L1 10l2.5 2L3 15l-1 2 4 4 2.5-1.5 3 .5 1 2 4-1 .5-3 2-2 3 .5 1-4-2.5-1.5-1-3 .5-2.5-4-2-2 2-3-.5Z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="logout" viewBox="0 0 24 24"><path d="M9 4H4v16h5m4-8h8m-3-3 3 3-3 3"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+<symbol id="trophy" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0Zm0 2H3v3a4 4 0 0 0 4 4m10-7h4v3a4 4 0 0 1-4 4m-5 2v6m-4 1h8"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18M7 15h3m4 0h3"/></symbol>
+</defs></svg>
+
+<aside id="sidebar">
+  <div class="brand">
+    <div class="brandmark"><svg><use href="#box"/></svg></div>
+    <div><strong>CTV DATA<span style="color:#3865ef">.</span></strong><small>MANAGEMENT</small></div>
+  </div>
+  <div class="navlabel">KHÔNG GIAN LÀM VIỆC</div>
+  <nav id="nav"></nav>
+  <div class="sidebar-bottom">
+    <div class="privatecard">
+      <svg><use href="#shield"/></svg>
+      <strong>Dữ liệu của bạn, luôn riêng tư</strong>
+      <p>Kết nối Google Sheets an toàn.<br>Quyền truy cập được bạn kiểm soát.</p>
+    </div>
+    <div class="profile">
+      <div class="avatar" id="profile-avatar">CT</div>
+      <div><strong id="profile-name">Không gian thiết lập</strong><small id="profile-role">Chưa kết nối hệ thống</small></div>
+      <button id="logout-btn" aria-label="Đăng xuất" title="Đăng xuất"><svg><use href="#logout"/></svg></button>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <header>
+    <div class="breadcrumbs">
+      <button class="mobile-toggle" aria-label="Mở menu" onclick="document.querySelector('aside').classList.toggle('open')"><svg><use href="#menu"/></svg></button>
+      Không gian làm việc <b id="crumb">Tổng quan</b>
+    </div>
+    <div class="headright">
+      <span id="sync-label">Sẵn sàng đồng bộ</span>
+      <button aria-label="Thông báo" onclick="notifications()"><svg><use href="#bell"/></svg></button>
+      <div class="avatar" id="header-avatar">CT</div>
+    </div>
+  </header>
+  <div class="content">
+    <div id="view"></div>
+    <div id="setupbar" class="setupbar hidden">
+      <svg><use href="#info"/></svg>
+      <span>Hoàn tất kết nối Apps Script để bắt đầu sử dụng dữ liệu thật.</span>
+      <button onclick="setup()">Thiết lập ngay</button>
+    </div>
+    <footer>
+      <span class="copyright" onclick="secretLogin()">© 2026 CTV Data Management. <span onclick="secretCtvClick(event)">All</span> rights reserved.</span>
+      <span>Quản lý đơn giản. Kết nối hiệu quả.</span>
+    </footer>
+  </div>
+</main>
+
+<div id="modal-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+<div id="login-root"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),icon=n=>`<svg aria-hidden="true"><use href="#${n}"/></svg>`;
+function browserStore(name){const memory=new Map();let store;try{store=globalThis[name]}catch{}return {getItem(k){try{return store?.getItem(k)??memory.get(k)??null}catch{return memory.get(k)??null}},setItem(k,v){memory.set(k,String(v));try{store?.setItem(k,String(v))}catch{}},removeItem(k){memory.delete(k);try{store?.removeItem(k)}catch{}}};}
+const persistentStore=browserStore('localStorage'),tabStore=browserStore('sessionStorage');
+
+const DB_KEY='ctv.clone.db.v2';
+function todayVN(){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date())}
+function daysAgoISO(n){return new Date(Date.now()-n*864e5).toISOString()}
+function daysAgoDate(n){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(Date.now()-n*864e5))}
+
+function createInitialDB(){
+  const t0=todayVN();
+  return {
+    users:[
+      {id:'u1',stt:1,name:'Minh Anh',zaloName:'Minh Anh',email:'minhanh.ctv@gmail.com',status:'approved',paused:false},
+      {id:'u2',stt:2,name:'Hoàng Nam',zaloName:'Hoàng Nam',email:'hoangnam.ctv@gmail.com',status:'approved',paused:false},
+      {id:'u3',stt:3,name:'Thu Thảo',zaloName:'Thu Thảo',email:'thuthao.ctv@gmail.com',status:'approved',paused:false},
+      {id:'u4',stt:'',name:'Quốc Bảo',zaloName:'Quốc Bảo (Zalo)',email:'quocbao.new@gmail.com',status:'pending',paused:false}
+    ],
+    requests:[
+      {id:'req-1',userId:'u4',zaloName:'Quốc Bảo (Zalo)',created:daysAgoISO(0),status:'pending'}
+    ],
+    dataPool:[
+      {id:'d1',userId:'u1',batchId:'tx-1001',values:['Nguyễn Thị Lan · Q.1, TP.HCM','0903123456','84903123456','Bé An · 5 tuổi'],status:'Đã liên hệ',zalo:'Lan Nguyễn',facebook:'https://www.facebook.com/lan.nguyen',notes:'Đã tư vấn gói cơ bản, hẹn gửi học liệu tối nay.',version:1},
+      {id:'d2',userId:'u1',batchId:'tx-1001',values:['Trần Văn Hùng · Hải Châu, Đà Nẵng','0914222333','84914222333','Bé Bo · 7 tuổi'],status:'Đã liên hệ',zalo:'Hùng Trần',facebook:'',notes:'Phụ huynh quan tâm lớp cuối tuần.',version:1},
+      {id:'d3',userId:'u1',batchId:'tx-1001',values:['Lê Ngọc Mai · Cầu Giấy, Hà Nội','0987654321','84987654321','Bé Chip · 4 tuổi'],status:'Chưa liên hệ',zalo:'',facebook:'',notes:'',version:1},
+      {id:'d4',userId:'u1',batchId:'tx-1001',values:['Phạm Minh Tuấn · Ninh Kiều, Cần Thơ','0938111222','84938111222','Bé Ken · 6 tuổi'],status:'Không có Zalo',zalo:'',facebook:'',notes:'SĐT không tìm thấy Zalo, sẽ gọi trực tiếp.',version:1},
+      {id:'d5',userId:'u2',batchId:'tx-1002',values:['Võ Thị Hạnh · Thanh Khê, Đà Nẵng','0905777888','84905777888','Bé Vy · 8 tuổi'],status:'Đã liên hệ',zalo:'Hạnh Võ',facebook:'',notes:'Đã kết bạn Zalo.',version:1},
+      {id:'d6',userId:'u2',batchId:'tx-1002',values:['Đặng Quốc Khánh · Bình Thạnh, TP.HCM','0979444555','84979444555','Bé Bin · 5 tuổi'],status:'Chưa liên hệ',zalo:'',facebook:'',notes:'',version:1},
+      {id:'d7',userId:'u3',batchId:'tx-1003',values:['Bùi Thị Thu · Đống Đa, Hà Nội','0912999000','84912999000','Bé Sóc · 6 tuổi'],status:'Đã liên hệ',zalo:'Thu Bùi',facebook:'',notes:'Chốt lịch học thử thứ 7.',version:1},
+      {id:'d8',userId:'u3',batchId:'tx-1003',values:['Ngô Quang Vinh · Tân Bình, TP.HCM','0968333111','84968333111','Bé Na · 9 tuổi'],status:'Chưa liên hệ',zalo:'',facebook:'',notes:'',version:1}
+    ],
+    history:[
+      {id:'tx-1001-aaaa-1111',userId:'u1',name:'Minh Anh',stt:1,requested:4,actual:4,state:'Completed',created:daysAgoISO(0),web:true,sourceUrl:'https://docs.google.com/spreadsheets/d/demo-source'},
+      {id:'tx-1002-bbbb-2222',userId:'u2',name:'Hoàng Nam',stt:2,requested:2,actual:2,state:'Completed',created:daysAgoISO(1),web:true,sourceUrl:'https://docs.google.com/spreadsheets/d/demo-source'},
+      {id:'tx-1003-cccc-3333',userId:'u3',name:'Thu Thảo',stt:3,requested:2,actual:2,state:'Completed',created:daysAgoISO(3),web:true,sourceUrl:'https://docs.google.com/spreadsheets/d/demo-source'}
+    ],
+    attendanceCheckins:[
+      {userId:'u1',work_date:t0,checked_in_at:daysAgoISO(0)},
+      {userId:'u1',work_date:daysAgoDate(1),checked_in_at:daysAgoISO(1)},
+      {userId:'u2',work_date:t0,checked_in_at:daysAgoISO(0)}
+    ],
+    leaves:[
+      {id:'lv-1',userId:'u3',name:'Thu Thảo',stt:3,start_date:t0,end_date:t0,days:1,reason:'Có việc gia đình buổi sáng',status:'pending',version:1}
+    ],
+    config:{
+      sourceUrl:'https://docs.google.com/spreadsheets/d/demo-xlsx-source',
+      sourceTab:'DATA TỔNG',
+      startRow:680,
+      owner:'Đức Nguyên',
+      maxBatch:1,
+      enabled:true,
+      requirePhone:true
+    },
+    bridge:{
+      endpoint:'https://script.google.com/macros/s/demo-bridge-exec/exec',
+      connected:true,
+      needsUpdate:false,
+      connectedAs:'admin.nguyen@gmail.com'
+    },
+    originalSource:{
+      url:'https://docs.google.com/spreadsheets/d/demo-xlsx-source',
+      tab:'DATA TỔNG'
+    },
+    audit:[
+      {time:daysAgoISO(1),actor:'admin@ctv-data.vn',action:'Bật chế độ cấp data tự động (tối đa 20/lượt)'},
+      {time:daysAgoISO(2),actor:'admin@ctv-data.vn',action:'Phê duyệt CTV Thu Thảo (STT 3)'}
+    ],
+    nextPoolSeq:100
+  };
+}
+
+function loadDB(){
+  try{
+    const raw=persistentStore.getItem(DB_KEY);
+    if(raw)return JSON.parse(raw);
+  }catch{}
+  const db=createInitialDB();
+  saveDB(db);
+  return db;
+}
+function saveDB(db){
+  try{persistentStore.setItem(DB_KEY,JSON.stringify(db));}catch{}
+}
+
+let db=loadDB();
+let session=null,state={metrics:[],users:[],history:[],config:{startRow:680,owner:'Đức Nguyên',maxBatch:1,enabled:true,requirePhone:true},audit:[]},page='overview',filter='all',query='',sort='rate',busy=false,adminLogin=false,clicks=[],historyStatus='',fromDate='',toDate='';
+try{
+  session=JSON.parse(persistentStore.getItem('ctv.session')||tabStore.getItem('ctv.session')||'null');
+  if(session&&session.deviceToken==='ctv-auth-token'){session={role:'admin',email:session.email,name:'Quản trị viên'};persistentStore.setItem('ctv.session',JSON.stringify(session));}
+}catch{}
+
+const navItems=[['overview','grid','Tổng quan'],['users','users','Cộng tác viên'],['requests','shield','Yêu cầu truy cập'],['data','box','Data trên web'],['attendance','calendar','Chấm công / Xin nghỉ'],['history','clock','Lịch sử cấp data'],['ranking','trophy','Bảng xếp hạng'],['sheets','sheet','Kết nối Excel / Sheets'],['security','settings','Cài đặt tài khoản']];
+function toast(s,error=false){$('#toast-root').innerHTML=`<div class="toast ${error?'error':''}">${esc(s)}</div>`;setTimeout(()=>{$('#toast-root').innerHTML='';},6000)}
+
+function computeMetrics(forUserId=null){
+  return db.users.filter(u=>u.status==='approved'&&(!forUserId||u.id===forUserId)).map(u=>{
+    const items=db.dataPool.filter(d=>d.userId===u.id);
+    const total=items.length;
+    const contacted=items.filter(d=>d.status==='Đã liên hệ').length;
+    const uncontacted=items.filter(d=>d.status==='Chưa liên hệ').length;
+    const noZalo=items.filter(d=>d.status==='Không có Zalo').length;
+    const unknown=total-contacted-uncontacted-noZalo;
+    const lastTx=db.history.filter(t=>t.userId===u.id&&t.state==='Completed').sort((a,b)=>b.created.localeCompare(a.created))[0];
+    return {
+      id:u.id,stt:u.stt,name:u.name,email:u.email,total,contacted,uncontacted,noZalo,unknown,
+      rate:total?Math.round(contacted/total*100):0,
+      last:lastTx?.created||null
+    };
+  });
+}
+
+function buildAttendance(dateStr,currentUser){
+  const today=todayVN();
+  const targetDate=dateStr||today;
+  const approvedUsers=db.users.filter(u=>u.status==='approved'&&u.stt);
+  const targetUsers=currentUser?approvedUsers.filter(u=>u.id===currentUser.id):approvedUsers;
+  const rows=targetUsers.map(u=>{
+    const checkin=db.attendanceCheckins.find(c=>c.userId===u.id&&c.work_date===targetDate);
+    const leave=db.leaves.find(l=>l.userId===u.id&&l.status!=='cancelled'&&l.status!=='rejected'&&l.start_date<=targetDate&&l.end_date>=targetDate);
+    let status='absent';
+    if(checkin)status='present';
+    else if(leave)status=leave.status==='approved'?'leave':'pending';
+    return {userId:u.id,stt:u.stt,name:u.name,status,checkedInAt:checkin?.checked_in_at||null,leave:leave||null};
+  });
+  const summary={present:0,leave:0,pending:0,absent:0};
+  rows.forEach(r=>{summary[r.status]=(summary[r.status]||0)+1;});
+  const requests=db.leaves.filter(l=>!currentUser||l.userId===currentUser.id).sort((a,b)=>(a.status==='pending'?-1:1)-(b.status==='pending'?-1:1)||b.start_date.localeCompare(a.start_date));
+  const pendingRequests=db.leaves.filter(l=>l.status==='pending').length;
+  const history=currentUser?db.attendanceCheckins.filter(c=>c.userId===currentUser.id).sort((a,b)=>b.work_date.localeCompare(a.work_date)).slice(0,60):[];
+  return {today,date:targetDate,summary,rows,requests,pendingRequests,history};
+}
+
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzhsNQxyyquH0o8FsFXwI7ynzXbgwJUSv4rVcOnfbiMPQ_8-wxfhpGHNVJp352rDAMA/exec';
+function getApiEndpoint(){return GAS_API_URL||persistentStore.getItem('ctv.gas.endpoint')||'';}
+async function remoteApi(endpoint,action,extra={}){
+  const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,role:session?.role,sessionEmail:session?.email,...extra})});
+  const res=await r.json();
+  if(!res||res.ok!==true)throw Error(res?.error||'Lỗi kết nối máy chủ Google Apps Script.');
+  return res.data;
+}
+async function api(action,extra={}){
+  const ep=getApiEndpoint();
+  if(ep&&ep.startsWith('https://script.google.com/')){
+    if(action==='setBridge'){persistentStore.setItem('ctv.gas.endpoint',extra.endpoint||'');return {message:'Đã lưu kết nối Apps Script.'};}
+    return remoteApi(ep,action,extra);
+  }
+  await new Promise(r=>setTimeout(r,120));
+  const currentUser=session?.role==='ctv'?db.users.find(u=>u.email===session.email):null;
+  if(action==='ctvPasswordLogin'||action==='adminLogin'){
+    const email=(extra.email||'').trim().toLowerCase();
+    const pass=extra.password||'';
+    const eh=await sha256Hex(email);
+    const ph=await sha256Hex(pass);
+    if(eh!=='f83dd823846f7739ee6b20c3f9ac21635561603f936c27b1d4ca4844725b618c'||ph!=='4150ec7fcaf6301ed5e57d2267599ddfbdc8043a4aa3828fe9394eda308ea921')throw Error('Email hoặc mật khẩu không đúng.');
+    return {role:'admin',email,name:'Quản trị viên'};
+  }
+  if(action==='adminSession'){
+    if(session?.role!=='admin')throw Object.assign(Error('Cần đăng nhập quản trị.'),{code:'AUTH_REQUIRED',status:401});
+    return session;
+  }
+  if(action==='requestAccess'||action==='accessStatus'){
+    const email=(extra.email||session?.email||'').trim().toLowerCase();
+    let u=db.users.find(x=>x.email===email);
+    if(!u){
+      const zaloName=(extra.zaloName||session?.zaloName||email.split('@')[0]).trim();
+      u={id:'u'+Date.now(),stt:'',name:zaloName,zaloName,email,status:'pending',paused:false};
+      db.users.push(u);
+      db.requests.push({id:'req-'+Date.now(),userId:u.id,zaloName,created:new Date().toISOString(),status:'pending'});
+      saveDB(db);
+    }
+    const msgMap={
+      approved:'Tài khoản đã được phê duyệt.',
+      pending:'Yêu cầu của bạn đã được gửi. Vui lòng chờ quản trị viên gán STT và phê duyệt.',
+      rejected:'Yêu cầu truy cập chưa được chấp nhận.',
+      locked:'Tài khoản đã bị khóa.'
+    };
+    return {status:u.status,message:msgMap[u.status]||'',user:u};
+  }
+  if(action==='logout'){
+    return {ok:true};
+  }
+  if(action==='dashboard'){
+    const isCtv=session?.role==='ctv';
+    return {
+      user:currentUser,
+      metrics:computeMetrics(isCtv?currentUser?.id:null),
+      users:isCtv?[currentUser].filter(Boolean):db.users,
+      requests:isCtv?[]:db.requests,
+      history:isCtv?db.history.filter(t=>t.userId===currentUser?.id):db.history,
+      config:db.config,
+      bridge:db.bridge,
+      originalSource:db.originalSource,
+      audit:db.audit,
+      sheetsConnected:true,
+      attendance:buildAttendance(todayVN(),isCtv?currentUser:null)
+    };
+  }
+  if(action==='dataList'){
+    const isCtv=session?.role==='ctv';
+    const uid=isCtv?currentUser?.id:extra.userId;
+    const q=(extra.search||'').trim().toLowerCase();
+    const sf=extra.statusFilter||'';
+    const filtered=db.dataPool.filter(d=>{
+      if(uid&&d.userId!==uid)return false;
+      if(sf==='processed'&&d.status==='Chưa liên hệ')return false;
+      else if(sf&&sf!=='processed'&&sf!=='all'&&d.status!==sf)return false;
+      if(q){
+        const hay=[...d.values,d.status,d.zalo,d.facebook,d.notes].join(' ').toLowerCase();
+        if(!hay.includes(q))return false;
+      }
+      return true;
+    }).map(d=>{
+      const u=db.users.find(x=>x.id===d.userId);
+      return {...d,stt:u?.stt||'—',name:u?.name||'—'};
+    });
+    const offset=Number(extra.offset||0);
+    return {items:filtered.slice(offset,offset+50),total:filtered.length,offset};
+  }
+  if(action==='updateData'){
+    const item=db.dataPool.find(d=>d.id===extra.id);
+    if(!item)throw Error('Không tìm thấy dòng data.');
+    item.status=extra.status||item.status;
+    item.zalo=extra.zalo||'';
+    item.facebook=extra.facebook||'';
+    item.notes=extra.notes||'';
+    item.version=(item.version||1)+1;
+    saveDB(db);
+    return {message:'Đã lưu cập nhật liên hệ.'};
+  }
+  if(action==='allocate'){
+    if(!currentUser||currentUser.status!=='approved'||!currentUser.stt)throw Error('Tài khoản chưa được duyệt hoặc chưa có STT.');
+    if(db.dataPool.some(d=>d.userId===currentUser.id&&d.status==='Chưa liên hệ'))throw Error('Bạn cần chuyển data hiện tại từ "Chưa liên hệ" sang "Đã liên hệ" hoặc "Không có Zalo" trước khi nhận data tiếp theo.');
+    const qty=1;
+    const batchId=extra.requestId||('tx-'+Date.now());
+    const surnames=['Nguyễn','Trần','Lê','Phạm','Hoàng','Võ','Đặng','Bùi','Đỗ','Hồ'];
+    const names=['An','Bình','Chi','Dũng','Giang','Hương','Khánh','Linh','Minh','Ngọc'];
+    const districts=['Q.1, TP.HCM','Q.3, TP.HCM','Hải Châu, Đà Nẵng','Cầu Giấy, Hà Nội','Ninh Kiều, Cần Thơ','Thanh Khê, Đà Nẵng'];
+    for(let i=0;i<qty;i++){
+      const seq=++db.nextPoolSeq;
+      const phone='09'+String(10000000+((seq*7919)%89999999)).slice(0,8);
+      const full=surnames[seq%surnames.length]+' '+names[(seq*3)%names.length]+' · '+districts[seq%districts.length];
+      db.dataPool.unshift({
+        id:'d'+Date.now()+'_'+i,
+        userId:currentUser.id,
+        batchId,
+        values:[full,phone,'84'+phone.slice(1),'Bé '+names[(seq*5)%names.length]+' · '+(4+(seq%6))+' tuổi'],
+        status:'Chưa liên hệ',
+        zalo:'',facebook:'',notes:'',version:1
+      });
+    }
+    const newItem=db.dataPool[0];
+    db.history.unshift({
+      id:batchId,userId:currentUser.id,name:currentUser.name,stt:currentUser.stt,
+      requested:qty,actual:qty,state:'Completed',created:new Date().toISOString(),web:true,
+      sourceUrl:db.config.sourceUrl
+    });
+    saveDB(db);
+    return {message:`Đã cấp thành công 1 data mới cho STT ${currentUser.stt}.`,item:newItem};
+  }
+  if(action==='returnData'){
+    const tx=db.history.find(t=>t.id===extra.id);
+    if(!tx)throw Error('Không tìm thấy lượt cấp.');
+    tx.state='Returned';
+    db.dataPool=db.dataPool.filter(d=>d.batchId!==tx.id);
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:`Thu hồi ${tx.actual} data lượt ${tx.id.slice(0,8)} (${tx.name})`});
+    saveDB(db);
+    return {message:`Đã thu hồi ${tx.actual} data của ${tx.name}.`};
+  }
+  if(action==='recover'){
+    const tx=db.history.find(t=>t.id===extra.id);
+    if(!tx)throw Error('Không tìm thấy giao dịch.');
+    tx.state=tx.state==='Returning'?'Returned':'Completed';
+    saveDB(db);
+    return {message:'Đã phục hồi trạng thái giao dịch.'};
+  }
+  if(action==='saveUser'){
+    const sttNum=Number(extra.stt);
+    const conflict=db.users.find(u=>Number(u.stt)===sttNum&&u.id!==extra.id);
+    if(conflict)throw Error(`STT ${sttNum} đã được gán cho ${conflict.name}.`);
+    let u=db.users.find(x=>x.id===extra.id);
+    if(u){
+      if(u.stt&&Number(u.stt)!==sttNum&&!extra.confirmChange)throw Error('Hãy tick xác nhận đổi STT khi CTV đã có STT trước đó.');
+      u.name=extra.name;u.zaloName=extra.name;u.stt=sttNum;u.email=extra.email.trim().toLowerCase();u.status=extra.status;u.paused=!!extra.paused;
+    }else{
+      u={id:'u'+Date.now(),name:extra.name,zaloName:extra.name,stt:sttNum,email:extra.email.trim().toLowerCase(),status:extra.status||'approved',paused:!!extra.paused};
+      db.users.push(u);
+    }
+    if(extra.requestId){
+      const r=db.requests.find(x=>x.id===extra.requestId);
+      if(r)r.status=u.status;
+    }
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:`Lưu thông tin CTV ${u.name} (STT ${u.stt}, ${u.status})`});
+    saveDB(db);
+    return {message:`Đã lưu CTV ${u.name} (STT ${u.stt}).`};
+  }
+  if(action==='reviewRequest'){
+    const r=db.requests.find(x=>x.id===extra.requestId);
+    if(!r)throw Error('Không tìm thấy yêu cầu.');
+    r.status=extra.status;
+    const u=db.users.find(x=>x.id===r.userId);
+    if(u)u.status=extra.status;
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:`${extra.status==='approved'?'Duyệt':'Từ chối'} yêu cầu của ${r.zaloName}`});
+    saveDB(db);
+    return {message:'Đã cập nhật yêu cầu truy cập.'};
+  }
+  if(action==='attendanceDashboard'){
+    const isCtv=session?.role==='ctv';
+    return buildAttendance(extra.date,isCtv?currentUser:null);
+  }
+  if(action==='checkIn'){
+    if(!currentUser)throw Error('Chỉ CTV mới điểm danh được.');
+    const t0=todayVN();
+    if(!db.attendanceCheckins.some(c=>c.userId===currentUser.id&&c.work_date===t0)){
+      db.attendanceCheckins.push({userId:currentUser.id,work_date:t0,checked_in_at:new Date().toISOString()});
+      saveDB(db);
+    }
+    return {message:'Đã ghi nhận điểm danh hôm nay.'};
+  }
+  if(action==='requestLeave'){
+    if(!currentUser)throw Error('Chỉ CTV mới gửi đơn nghỉ được.');
+    const n=Math.max(1,Math.min(366,Number(extra.days)||1));
+    const end=new Date(Date.parse(extra.startDate+'T00:00:00Z')+(n-1)*86400000).toISOString().slice(0,10);
+    db.leaves.unshift({id:'lv-'+Date.now(),userId:currentUser.id,name:currentUser.name,stt:currentUser.stt,start_date:extra.startDate,end_date:end,days:n,reason:(extra.reason||'').trim(),status:'pending',version:1});
+    saveDB(db);
+    return {message:'Đã gửi đơn xin nghỉ tới quản trị viên.'};
+  }
+  if(action==='reviewLeave'){
+    const l=db.leaves.find(x=>x.id===extra.id);
+    if(!l)throw Error('Không tìm thấy đơn nghỉ.');
+    l.status=extra.status;l.version=(l.version||1)+1;
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:`${extra.status==='approved'?'Duyệt':'Từ chối'} đơn nghỉ của ${l.name}`});
+    saveDB(db);
+    return {message:'Đã cập nhật trạng thái đơn xin nghỉ.'};
+  }
+  if(action==='cancelLeave'){
+    const l=db.leaves.find(x=>x.id===extra.id);
+    if(!l)throw Error('Không tìm thấy đơn nghỉ.');
+    l.status='cancelled';l.version=(l.version||1)+1;
+    saveDB(db);
+    return {message:'Đã hủy đơn xin nghỉ.'};
+  }
+  if(action==='saveConfig'){
+    db.config={...db.config,sourceUrl:extra.sourceUrl,sourceTab:extra.sourceTab,startRow:Number(extra.startRow)||680,owner:extra.owner||'Đức Nguyên',maxBatch:1,requirePhone:!!extra.requirePhone,enabled:!!extra.enabled};
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:'Cập nhật cấu hình file nguồn dữ liệu'});
+    saveDB(db);
+    return {message:'Đã lưu cấu hình nguồn dữ liệu.'};
+  }
+  if(action==='checkConnection'){
+    return {name:'DATA_KHACH_HANG_2026.xlsx',message:`Tab "${extra.tab||db.config.sourceTab}" hợp lệ (1.240 dòng sẵn sàng).`};
+  }
+  if(action==='inspectSource'){
+    return {tabs:[{name:'DATA TỔNG'},{name:'DATA MỚI 2026'},{name:'LƯU TRỮ'}]};
+  }
+  if(action==='setBridge'){
+    db.bridge={endpoint:extra.endpoint||db.bridge.endpoint,connected:true,needsUpdate:false,connectedAs:session?.email||'admin@ctv-data.vn'};
+    saveDB(db);
+    return {message:'Đã kiểm tra và lưu kết nối Apps Script.'};
+  }
+  if(action==='changePassword'){
+    db.audit.unshift({time:new Date().toISOString(),actor:session?.email||'admin',action:'Đổi mật khẩu quản trị viên'});
+    saveDB(db);
+    return {message:'Đã cập nhật mật khẩu quản trị viên.'};
+  }
+  throw Error('Thao tác chưa được hỗ trợ: '+action);
+}
+
+function fmt(n){return n==null?'—':Number(n).toLocaleString('vi-VN')}
+function date(s){return s?new Date(s).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'}):'—'}
+function badge(s){const names={pending:'Chờ phê duyệt',approved:'Đã phê duyệt',rejected:'Từ chối',locked:'Đã khóa',Completed:'Hoàn tất',Pending:'Chờ xử lý',Processing:'Đang xử lý',Failed:'Thất bại','Needs Recovery':'Cần phục hồi',Returning:'Đang thu hồi',Returned:'Đã thu hồi'};return `<span class="tag ${esc(s)}">${esc(names[s]||s)}</span>`}
+function selected(){return state.metrics.filter(x=>filter==='all'||x.id===filter)}
+function totals(){return selected().reduce((a,m)=>{['total','contacted','uncontacted','noZalo','unknown'].forEach(k=>a[k]+=m[k]);return a},{total:0,contacted:0,uncontacted:0,noZalo:0,unknown:0})}
+function filteredHistory(){return state.history.filter(t=>(filter==='all'||t.userId===filter)&&(!historyStatus||t.state===historyStatus)&&(!fromDate||t.created.slice(0,10)>=fromDate)&&(!toDate||t.created.slice(0,10)<=toDate)).sort((a,b)=>b.created.localeCompare(a.created))}
+
+function nav(){
+  let ctv=session?.role==='ctv';
+  $('#nav').innerHTML=navItems.filter(x=>!ctv||['overview','data','history','attendance'].includes(x[0])).map(([id,ic,title])=>`<button class="navbtn ${page===id?'active':''}" data-page="${id}">${icon(ic)}${ctv&&id==='overview'?'Nhận data':title}${id==='requests'&&(state.requests||state.users).some(u=>u.status==='pending')?`<span class="count">${(state.requests||state.users).filter(u=>u.status==='pending').length}</span>`:''}</button>`).join('');
+  $('#nav').onclick=e=>{const b=e.target.closest('[data-page]');if(b)go(b.dataset.page)};
+  const name=session?(session.role==='admin'?'Quản trị viên':state.user?.name||'Cộng tác viên'):'Không gian thiết lập';
+  $('#profile-name').textContent=name;
+  $('#profile-role').textContent=session?session.email:'Chưa kết nối hệ thống';
+  const initials=name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'CT';
+  $('#profile-avatar').textContent=initials;
+  $('#header-avatar').textContent=initials;
+  $('#logout-btn').classList.toggle('hidden',!session);
+}
+
+function go(p){if(p==='data')dataView.items=[];page=p;query='';$('#sidebar').classList.remove('open');render();window.scrollTo({top:0,behavior:'smooth'});if(p==='data')loadWebData(0);if(p==='attendance')loadAttendance()}
+function title(){return navItems.find(x=>x[0]===page)?.[2]||'Tổng quan'}
+function filterControl(){return `<select aria-label="Lọc cộng tác viên" onchange="filter=this.value;render()"><option value="all">Tất cả CTV</option>${state.metrics.map(m=>`<option value="${esc(m.id)}" ${filter===m.id?'selected':''}>STT ${esc(m.stt)} — ${esc(m.name)}</option>`).join('')}</select>`}
+function pagehead(h,sub,buttons=''){return `<div class="pagehead"><div><h1>${h}</h1><p class="subtitle">${sub}</p></div><div class="controls">${buttons}</div></div>`}
+function empty(title,sub,ic='box'){return `<div class="empty"><div class="emptyicon">${icon(ic)}</div><h3>${title}</h3><p>${sub}</p></div>`}
+
+function cards(){
+  let a=totals(),connected=!!session,tx=state.history.filter(t=>t.state==='Completed'&&(filter==='all'||t.userId===filter)),today=todayVN(),recent=tx.filter(t=>Date.now()-new Date(t.created).getTime()<7*864e5).reduce((n,t)=>n+t.actual,0),day=tx.filter(t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(t.created))===today).reduce((n,t)=>n+t.actual,0);
+  const list=[
+    ['Tổng số CTV',selected().length,'users','#5579e9','#edf2ff','Cộng tác viên trong hệ thống'],
+    ['Tổng data đã cấp',a.total,'box','#8b64df','#f3edff','Dữ liệu đang được giao trên web'],
+    ['Đã liên hệ',a.contacted,'check','#32ad91','#e6f8f2','Đã cập nhật trạng thái liên hệ'],
+    ['Chưa liên hệ',a.uncontacted,'clock','#e99a54','#fff4e8','Đang chờ CTV liên hệ'],
+    ['Không có Zalo',a.noZalo,'mail','#cda349','#fff8e6','Không tìm thấy tài khoản Zalo'],
+    ['Tỷ lệ đã liên hệ',a.total?(a.contacted/a.total*100).toFixed(1)+'%':'0%','chart','#597de9','#edf2ff','Đã liên hệ / tổng data'],
+    ['Data cấp hôm nay',day,'calendar','#9a6ad7','#f5eeff','Theo giờ Việt Nam'],
+    ['Data cấp trong 7 ngày',recent,'sheet','#39a9ba','#eaf8fa','Tổng số data được phân phối']
+  ];
+  return `<div class="stats">${list.filter((x,i)=>session?.role!=='ctv'||[1,2,3,4].includes(i)).map(([label,value,ic,color,bg,sub])=>`<div class="stat" style="--accent:${color};--tint:${bg}"><div class="stat-top">${label}<span class="iconbox">${icon(ic)}</span></div><div class="number">${connected?(typeof value==='number'?fmt(value):value):'—'}</div><small>${connected?sub:'Sẵn sàng khi kết nối Sheets'}</small></div>`).join('')}</div>`;
+}
+
+function contactPanel(){
+  let a=totals();
+  let x=a.total?a.contacted/a.total*100:0,y=a.total?a.uncontacted/a.total*100:0,z=a.total?a.noZalo/a.total*100:0;
+  return `<div class="panel"><div class="panelhead"><div><h2>Tình trạng liên hệ</h2><p>Trạng thái cập nhật trực tiếp trên web</p></div>${icon('chart')}</div><div class="donutwrap"><div class="donut" style="${a.total?`background:conic-gradient(#5c7df1 0 ${x}%,#ffc679 ${x}% ${x+y}%,#bca0ee ${x+y}% ${x+y+z}%,#e8edf6 ${x+y+z}% 100%);`:''}"><div><strong>${session?fmt(a.total):'—'}</strong><small>Tổng data</small></div></div></div><div class="statuslegend">${[['Đã liên hệ',a.contacted,'#5c7df1'],['Chưa liên hệ',a.uncontacted,'#ffc679'],['Không có Zalo',a.noZalo,'#bca0ee'],['Chưa có / khác trạng thái',a.unknown,'#dce3ee']].map(([t,v,c])=>`<div><span><i style="background:${c}"></i>${t}</span><b>${session?fmt(v):'—'}</b></div>`).join('')}</div></div>`;
+}
+
+function trend(){
+  const days=Array.from({length:7},(_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return {key:new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(d),label:d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}),v:0}});
+  state.history.filter(t=>t.state==='Completed'&&(filter==='all'||t.userId===filter)).forEach(t=>{let d=days.find(d=>d.key===new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(t.created)));if(d)d.v+=t.actual});
+  let max=Math.max(...days.map(d=>d.v),1);
+  return `<div class="panel"><div class="panelhead"><div><h2>Hoạt động phân phối data</h2><p>Theo dõi số lượng data đã cấp trong tuần</p></div><span class="tag">7 ngày gần nhất</span></div>${days.some(d=>d.v)?`<div class="barchart">${days.map(d=>`<div class="barpair" title="${d.label}: ${d.v} data"><i style="height:${d.v/max*85}%"></i><small>${d.label}</small></div>`).join('')}</div><div style="height:22px"></div>`:`<div class="emptychart"><div class="chartmessage">${icon('chart')}<p>${session?'Chưa có giao dịch trong 7 ngày gần nhất':'Biểu đồ sẽ xuất hiện khi có dữ liệu'}</p></div></div><div class="chartfoot">${days.map(d=>`<span>${d.label}</span>`).join('')}</div>`}<div class="legend"><span><i style="background:#6486f4"></i>Data đã cấp thành công</span></div><div class="rankempty"><span class="iconbox">${icon('trophy')}</span><p>Mỗi data được phân phối đều có lịch sử.<br>Theo dõi hiệu suất, cùng cộng tác viên tiến xa hơn.</p></div></div>`;
+}
+
+function summaryTable(){
+  const list=selected().filter(m=>(m.name+' '+m.email+' '+m.stt).toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'vi'):b[sort]-a[sort]);
+  return `<div class="panel"><div class="panelhead"><div><h2>Hiệu suất cộng tác viên</h2><p>Tổng hợp kết quả làm việc của đội ngũ</p></div><div class="tabletools"><label class="search">${icon('search')}<input placeholder="Tìm cộng tác viên..." value="${esc(query)}" oninput="query=this.value;updateTable()" aria-label="Tìm cộng tác viên"></label><select aria-label="Sắp xếp" onchange="sort=this.value;updateTable()"><option value="rate" ${sort==='rate'?'selected':''}>Tỷ lệ liên hệ</option><option value="total" ${sort==='total'?'selected':''}>Tổng data</option><option value="contacted" ${sort==='contacted'?'selected':''}>Đã liên hệ</option><option value="name" ${sort==='name'?'selected':''}>Tên CTV</option></select></div></div><div class="tablewrap"><table><thead><tr><th>STT</th><th>Cộng tác viên</th><th>Tổng data</th><th>Đã liên hệ</th><th>Chưa liên hệ</th><th>Không Zalo</th><th>Tỷ lệ liên hệ</th><th>Cấp gần nhất</th></tr></thead><tbody>${list.map(m=>`<tr><td>${esc(m.stt)}</td><td><strong>${esc(m.name)}</strong></td><td>${fmt(m.total)}</td><td>${fmt(m.contacted)}</td><td>${fmt(m.uncontacted)}</td><td>${fmt(m.noZalo)}</td><td><div style="display:flex;align-items:center;gap:9px"><span>${m.rate}%</span><div class="progress"><b style="width:${m.rate}%"></b></div></div></td><td>${date(m.last)}</td></tr>`).join('')}</tbody></table></div>${!list.length?empty('Chưa có cộng tác viên để thống kê','Thêm CTV và kết nối Sheet để theo dõi kết quả.','users'):''}<div class="tablebottom"><span>${list.length} cộng tác viên</span><span>Dữ liệu được lưu trên website</span></div></div>`;
+}
+
+function updateTable(){const old=$('#summary');if(!old)return;const focus=document.activeElement?.getAttribute('aria-label'),pos=document.activeElement?.selectionStart;old.innerHTML=summaryTable();if(focus==='Tìm cộng tác viên'){const input=old.querySelector('input');input?.focus();input?.setSelectionRange(pos,pos)}}
+
+function overview(){
+  let ctv=session?.role==='ctv';
+  let intro=ctv?`Xin chào, ${esc(state.user?.name||'bạn')}!`:'Tổng quan hệ thống';
+  return pagehead(intro,ctv?`STT ${esc(state.user?.stt||'Chưa được gán')} · Không gian làm việc của bạn`:'Mọi dữ liệu, mọi cộng tác viên. Trong một không gian.',`${!ctv?filterControl():''}<button class="btn" onclick="refresh()">${icon('refresh')} Làm mới dữ liệu</button>`)+(ctv&&state.user?.status!=='approved'?`<div class="alert">${badge(state.user?.status)} ${state.user?.status==='pending'?'Tài khoản của bạn đang chờ quản trị viên phê duyệt.':state.user?.status==='locked'?'Tài khoản đã bị khóa. Liên hệ quản trị viên.':'Yêu cầu truy cập đã bị từ chối.'}</div>`:'')+attendanceOverview()+cards()+(ctv?claimPanel()+`<button class="btn primary" style="margin-bottom:22px" onclick="go('data')">Xem data của tôi</button>`+historyPanel():`<div class="grid2">${trend()}${contactPanel()}</div><div id="summary">${summaryTable()}</div>`);
+}
+
+function pendingAllocation(){return state.history.find(t=>t.web&&t.userId===state.user?.id&&!['Completed','Returned'].includes(t.state))}
+function claimPanel(){
+  const pending=pendingAllocation(),resumable=pending&&['Pending','Needs Recovery'].includes(pending.state);
+  const uncontactedCount=state.metrics.find(m=>m.id===state.user?.id)?.uncontacted||0;
+  const hasActive=uncontactedCount>0;
+  return `<div class="panel" style="margin-bottom:23px"><div class="panelhead"><div><h2>Nhận data khách hàng</h2><p>Ấn vào để mở màn hình làm việc · Cập nhật xong mới qua data tiếp theo</p></div>${badge(state.user?.status)}</div><div class="formgrid">${hasActive?`<div class="alert full" role="alert">Bạn đang có <b>1</b> data ở trạng thái <b>Chưa liên hệ</b>. Bấm nút bên dưới để mở màn hình xử lý và chuyển trạng thái trước khi qua data tiếp theo.</div>`:''}<label class="field">Số lượng mỗi lượt<input id="quantity" type="number" min="1" max="1" value="1" readonly></label><div style="display:flex;align-items:end;gap:10px;flex-wrap:wrap"><button id="claimbtn" class="btn primary" onclick="${hasActive?'openCurrentUncontacted()':'claim()'}" ${(!hasActive&&!pending&&!state.config.enabled)||!state.user?.stt||state.user?.paused||(pending&&!resumable)?'disabled':''}>${icon('box')} ${hasActive?'Mở data đang xử lý':resumable?'Tiếp tục lượt cấp':pending?'Đang thu hồi data':'Nhận data'}</button></div><div class="note full">STT ${esc(state.user?.stt||'chưa được gán')}. Mỗi lần ấn <b>Nhận data</b> sẽ mở màn hình hiển thị 1 data chi tiết. Chuyển trạng thái sang <b>Đã liên hệ</b> hoặc <b>Không có Zalo</b> để mở khóa nút <b>Tiếp theo</b>. ${!state.config.enabled?'QTV chưa bật cấp data mới.':''}${state.user?.paused?' Tài khoản đang tạm ngừng nhận thêm data.':''}</div></div></div>`;
+}
+
+function safeUrl(s){try{let u=new URL(s);return u.protocol==='https:'&&u.hostname==='docs.google.com'?u.href:'#'}catch(e){return '#'}}
+
+function usersPage(){
+  const users=state.users.filter(u=>(u.name+' '+u.email+' '+u.stt).toLowerCase().includes(query.toLowerCase()));
+  return pagehead('Quản lý cộng tác viên','Gán STT trước khi duyệt. Data được quản lý ngay trên web.',`<button class="btn primary" onclick="editUser()">${icon('plus')} Thêm CTV</button>`)+`<div class="panel"><div class="panelhead"><h2>Danh sách cộng tác viên</h2><label class="search">${icon('search')}<input aria-label="Tìm tài khoản" placeholder="Tên, Gmail hoặc STT..." value="${esc(query)}" oninput="query=this.value;renderKeepFocus('Tìm tài khoản')"></label></div><div class="tablewrap"><table><thead><tr><th>STT</th><th>Tên CTV</th><th>Gmail</th><th>Trạng thái</th><th>Data đang giữ</th><th>Thao tác</th></tr></thead><tbody>${users.map(u=>`<tr><td>${esc(u.stt||'Chưa gán')}</td><td><strong>${esc(u.name)}</strong></td><td>${esc(u.email)}</td><td>${badge(u.status)}${u.paused?'<span class="tag">Ngừng cấp</span>':''}</td><td>${fmt(state.metrics.find(m=>m.id===u.id)?.total||0)}</td><td><button class="linkbutton" data-edit="${esc(u.id)}">Chỉnh sửa</button> <button class="linkbutton" onclick="viewUserData('${esc(u.id)}')">Xem data</button></td></tr>`).join('')}</tbody></table></div>${!users.length?empty('Chưa có cộng tác viên','CTV gửi tên Zalo và Gmail để được xét duyệt.','users'):''}</div>`;
+}
+
+function historyPanel(){
+  let tx=filteredHistory();
+  return `<div class="panel"><div class="panelhead"><h2>Lịch sử phân phối data</h2><span class="tiny">${tx.length} giao dịch</span></div><div class="tablewrap"><table><thead><tr><th>Mã giao dịch</th><th>Thời gian</th><th>Cộng tác viên</th><th>STT</th><th>Số lượng</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead><tbody>${tx.map(t=>`<tr><td><strong>${esc(t.id.slice(0,8))}</strong></td><td>${date(t.created)}</td><td>${esc(t.name)}</td><td>${esc(t.stt)}</td><td>${t.actual} / ${t.requested}</td><td>${badge(t.state)}</td><td><button class="linkbutton" data-detail="${esc(t.id)}">Xem chi tiết</button></td></tr>`).join('')}</tbody></table></div>${!tx.length?empty('Chưa có giao dịch phù hợp','Các lượt cấp data sẽ được ghi nhận và xác minh tại đây.','clock'):''}</div>`;
+}
+
+function historyPage(){
+  return pagehead('Lịch sử phân phối data','Theo dõi giao dịch và phục hồi các lượt cấp data bị gián đoạn.',`${session?.role!=='ctv'?filterControl():''}<button class="btn" onclick="refresh()">${icon('refresh')} Làm mới</button>`)+`<div class="controls" style="margin-bottom:18px;flex-wrap:wrap"><select aria-label="Trạng thái giao dịch" onchange="historyStatus=this.value;render()"><option value="">Tất cả trạng thái</option>${['Pending','Completed','Needs Recovery','Returning','Returned'].map(v=>`<option ${historyStatus===v?'selected':''}>${v}</option>`).join('')}</select><input aria-label="Từ ngày" type="date" class="btn" value="${esc(fromDate)}" onchange="fromDate=this.value;render()"><span class="tiny">đến</span><input aria-label="Đến ngày" type="date" class="btn" value="${esc(toDate)}" onchange="toDate=this.value;render()"></div>`+historyPanel();
+}
+
+function ranking(){
+  let ms=selected().sort((a,b)=>b[sort==='name'?'rate':sort]-a[sort==='name'?'rate':sort]);
+  return pagehead('Bảng xếp hạng CTV','Ghi nhận nỗ lực và kết quả liên hệ của đội ngũ.',`${filterControl()}<select aria-label="Tiêu chí xếp hạng" onchange="sort=this.value;render()"><option value="rate" ${sort==='rate'?'selected':''}>Tỷ lệ đã liên hệ</option><option value="contacted" ${sort==='contacted'?'selected':''}>Số data đã liên hệ</option><option value="total" ${sort==='total'?'selected':''}>Tổng data đã nhận</option></select>`)+`<div class="panel"><div class="panelhead"><h2>Top cộng tác viên nổi bật</h2><span class="tag">${ms.length} CTV</span></div>${!ms.length?empty('Bảng xếp hạng đang chờ đội ngũ của bạn','Thứ hạng được tính từ trạng thái liên hệ trên web.','trophy'):`<div class="summaryrows">${ms.map((m,i)=>`<div class="rankrow"><div class="iconbox" style="background:${i<3?'#fff7e7':'#f1f5ff'};color:${i<3?'#dba648':'#8294bd'}">${i<3?icon('trophy'):i+1}</div><div><strong>${esc(m.name)}</strong><small>STT ${esc(m.stt)} · ${fmt(m.contacted)} đã liên hệ / ${fmt(m.total)} data</small></div><b>${sort==='total'?fmt(m.total):sort==='contacted'?fmt(m.contacted):m.rate+'%'}</b></div>`).join('')}</div>`}</div>`;
+}
+
+function sheetsPage(){
+  const c=state.config;
+  return pagehead('Kết nối file Excel gốc','Giữ nguyên file .XLSX và đường link. CTV làm việc với data ngay trên web.')+bridgePanel()+`<form id="config-form" class="panel"><div class="panelhead"><div><h2>File tổng — nguồn cấp data</h2><p>Đọc A–D · Ghi STT CTV vào E · Người phụ trách vào F</p></div><span class="tag">${c.enabled?'Đã bật cấp data':'Cấp data đang tắt'}</span></div><div class="formgrid"><div class="controls full"><button type="button" class="btn primary" onclick="useOriginalSource()">Dùng đúng file XLSX gốc của tôi</button><button type="button" class="btn" onclick="inspectOriginalTabs()">Đọc tên tab từ file gốc</button></div><label class="field full">Link file Excel / Google Sheets tổng<input name="sourceUrl" required type="url" value="${esc(c.sourceUrl||'')}"></label><label class="field">Tên tab hoặc gid<input name="sourceTab" value="${esc(c.sourceTab||'')}" placeholder="Tên tab nguồn"><small>Nhập tên tab ở thanh dưới cùng, không phải tên file Excel.</small></label><label class="field">Dòng bắt đầu cấp data<input name="startRow" type="number" min="680" required value="${c.startRow||680}"></label><label class="field">Người phụ trách<input name="owner" required value="${esc(c.owner||'Đức Nguyên')}"><small>Giá trị phải được dropdown cột F cho phép.</small></label><label class="field">Data mỗi lượt (cố định)<input name="maxBatch" type="number" min="1" max="1" required value="1" readonly><small>Cơ chế mới: mỗi lượt chỉ cấp 1 data.</small></label><label class="check full"><input name="requirePhone" type="checkbox" ${c.requirePhone!==false?'checked':''}>Chỉ cấp dòng có số điện thoại hợp lệ ở B hoặc C</label><label class="check full"><input name="enabled" type="checkbox" ${c.enabled?'checked':''}>Cho phép CTV đã được gán STT và phê duyệt nhận data</label><label class="check full"><input name="confirmWrites" type="checkbox" checked>Tôi cho phép cập nhật đúng file tổng đã nhập: E ghi STT CTV, F chọn Đức Nguyên; thu hồi thì khôi phục E–F.</label><div class="controls full"><button type="button" class="btn" onclick="checkConnection()">Kiểm tra file tổng</button><button type="submit" class="btn primary">Lưu cấu hình</button></div></div></form>`;
+}
+
+function hostedRequests(){
+  const requests=(state.requests||[]).filter(r=>r.status==='pending');
+  return pagehead('Yêu cầu truy cập','Duyệt CTV ngay tại đây. Không cần kết nối Google Sheets.',`<button class="btn" onclick="refresh()">${icon('refresh')} Làm mới</button>`)+`<div class="panel"><div class="panelhead"><h2>Đang chờ phê duyệt</h2><span class="tag">${requests.length} yêu cầu</span></div><div class="tablewrap"><table><thead><tr><th>Tên CTV trên Zalo</th><th>Gmail</th><th>Thời gian</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${requests.map(r=>{const u=state.users.find(u=>u.id===r.userId);return `<tr><td><strong>${esc(r.zaloName)}</strong></td><td>${esc(u?.email||'')}</td><td>${date(r.created)}</td><td>${badge(r.status)}</td><td><div class="rowactions"><button class="btn primary" data-review="${esc(r.id)}" data-decision="approved">Duyệt</button><button class="btn danger" data-review="${esc(r.id)}" data-decision="rejected">Từ chối</button></div></td></tr>`}).join('')}</tbody></table></div>${!requests.length?empty('Không có yêu cầu đang chờ','Yêu cầu mới từ CTV sẽ xuất hiện tại đây.','users'):''}</div>`;
+}
+
+function hostedSecurity(){
+  return pagehead('Cài đặt tài khoản','Quản lý phiên đăng nhập, nhật ký và đặt lại dữ liệu mẫu.')+`<div class="panel"><div class="panelhead"><h2>Quyền quản trị & Dữ liệu Demo</h2></div><div class="formgrid"><div class="note full">Mọi thao tác duyệt, từ chối và khóa tài khoản được lưu cục bộ trong trình duyệt ở bản clone này. Trang quản trị được mở bằng cách nhấn 4 lần vào dòng bản quyền hoặc chọn nhanh ở màn hình đăng nhập.</div><div class="controls full"><button class="btn" onclick="document.querySelector('#logout-btn').click()">Đăng xuất tài khoản quản trị</button><button class="btn danger" onclick="resetDemoData()">Khôi phục dữ liệu mẫu ban đầu</button></div></div></div><div class="panel" style="margin-top:20px"><div class="panelhead"><h2>Nhật ký quản trị</h2></div><div class="tablewrap"><table><thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Thao tác</th></tr></thead><tbody>${state.audit.map(a=>`<tr><td>${date(a.time)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td></tr>`).join('')}</tbody></table></div>${state.audit.length?'':empty('Chưa có thao tác quản trị','Các thay đổi cấu hình và tài khoản sẽ được ghi lại.','shield')}</div>`;
+}
+
+function resetDemoData(){
+  db=createInitialDB();
+  saveDB(db);
+  toast('Đã khôi phục toàn bộ dữ liệu mẫu ban đầu.');
+  refresh(true);
+}
+
+function render(){
+  nav();
+  $('#crumb').textContent=title();
+  $('#view').innerHTML=({overview,users:usersPage,requests:hostedRequests,history:historyPage,data:webDataPage,attendance:attendancePage,ranking,sheets:sheetsPage,security:hostedSecurity}[page]||overview)();
+  $('#view').querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>reviewAccess(b.dataset.review,b.dataset.decision));
+  $('#view').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editUser(b.dataset.edit));
+  $('#view').querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>detail(b.dataset.detail));
+  $('#config-form')?.addEventListener('submit',saveConfig);
+}
+
+function renderKeepFocus(label){const pos=document.activeElement.selectionStart;render();const i=$(`[aria-label="${label}"]`);i?.focus();i?.setSelectionRange(pos,pos)}
+
+async function refresh(silent=false){
+  if(!session){login();return}
+  if(busy)return;
+  try{
+    busy=true;
+    $('#sync-label').textContent='Đang đồng bộ...';
+    state=await api('dashboard');
+    render();
+    if(page==='data')await loadWebData(dataView.offset);
+    if(page==='attendance')await loadAttendance();
+    $('#sync-label').textContent='Cập nhật '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    if(!silent)toast('Đã cập nhật dữ liệu.');
+    return true;
+  }catch(e){
+    toast(e.message,true);
+    return false;
+  }finally{busy=false}
+}
+
+async function mutate(action,p){try{const r=await api(action,p);toast(r.message||'Thao tác thành công.');closeModal();await refresh(true);return r}catch(e){toast(e.message,true)}}
+function modal(title,html,large=false){$('#modal-root').innerHTML=`<div class="modalback"><section class="modal ${large?'modal-lg':''}" role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="modalhead"><h2>${title}</h2><button class="close" onclick="closeModal()" aria-label="Đóng">×</button></div><div class="modalbody">${html}</div></section></div>`;$('#modal-root').querySelector('input,button')?.focus()}
+function closeModal(){$('#modal-root').innerHTML=''}
+
+function setup(){
+  modal('Cập nhật kết nối XLSX gốc',`<div class="note">Web đọc và ghi vào chính file XLSX gốc. Cột E ghi STT CTV, F chọn Đức Nguyên; giữ nguyên tiêu đề và link file.</div><div class="step"><span class="stepnum">1</span><div><h3>Sao chép bộ kết nối</h3><p>Sao chép mã Google Apps Script mẫu để dùng khi triển khai thực tế.</p><button class="btn primary" onclick="copyBridgeCode()">Sao chép mã kết nối</button></div></div><div class="step"><span class="stepnum">2</span><div><h3>Triển khai trong tài khoản Google</h3><p>Mở Google Apps Script, dán vào Code.gs, lưu và triển khai dưới dạng Ứng dụng web.</p><a class="btn" href="https://script.google.com/home/start" target="_blank" rel="noopener">Mở Google Apps Script</a></div></div>`);
+}
+
+function copyTextFallback(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');}finally{document.body.removeChild(ta);}
+}
+
+async function copyBridgeCode(){
+  const sampleCode='// Google Apps Script Bridge Template\nfunction doPost(e) {\n  return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);\n}';
+  try{
+    if(navigator.clipboard)await navigator.clipboard.writeText(sampleCode);
+    else copyTextFallback(sampleCode);
+    toast('Đã sao chép mã kết nối mẫu.');
+  }catch{
+    copyTextFallback(sampleCode);
+    toast('Đã sao chép mã kết nối mẫu.');
+  }
+}
+
+function bridgePanel(){
+  const b=state.bridge||{};
+  return `<div class="panel" style="margin-bottom:22px"><div class="panelhead"><div><h2>Bộ kết nối ghi XLSX gốc</h2><p>Cấp và thu hồi trên đúng file Excel, không chuyển thành Google Trang tính</p></div><span class="tag approved">${b.connected?'Đã kiểm tra bộ kết nối XLSX':'Cần cập nhật bộ kết nối'}</span></div><div class="formgrid"><div class="controls full"><button type="button" class="btn primary" onclick="copyBridgeCode()">Sao chép mã kết nối XLSX</button><button type="button" class="btn" onclick="setup()">Hướng dẫn cập nhật Apps Script</button></div><label class="field full">Link bộ kết nối Apps Script<input id="bridge-endpoint" type="url" value="${esc(b.endpoint||'')}" placeholder="https://script.google.com/macros/s/.../exec"></label><div class="controls full"><button type="button" class="btn primary" id="save-bridge" onclick="connectBridge()">Kiểm tra và lưu kết nối</button></div>${b.connectedAs?`<small class="full">Google kết nối: ${esc(b.connectedAs)}</small>`:''}</div></div>`;
+}
+
+async function connectBridge(){
+  const button=$('#save-bridge');button.disabled=true;button.textContent='Đang kiểm tra...';
+  try{const r=await api('setBridge',{endpoint:$('#bridge-endpoint').value.trim()});toast(r.message);await refresh(true);}
+  catch(e){toast(e.message,true);}
+  finally{if(button.isConnected){button.disabled=false;button.textContent='Kiểm tra và lưu kết nối';}}
+}
+
+function useOriginalSource(){const p=state.originalSource,f=$('#config-form');if(!p||!f)return;f.sourceUrl.value=p.url;f.sourceTab.value=p.tab;toast('Đã điền đúng link XLSX gốc và tên tab thực tế.');}
+async function inspectOriginalTabs(){const f=$('#config-form');try{const r=await api('inspectSource',{sourceUrl:f.sourceUrl.value});modal('Chọn tab trong XLSX gốc',`<div class="note">Chỉ đọc danh sách tab, chưa sửa file nguồn.</div><div class="controls" style="margin-top:18px;flex-wrap:wrap">${r.tabs.map((t,i)=>`<button class="btn" data-pick-source="${i}">${esc(t.name)}</button>`).join('')}</div>`);$('#modal-root').querySelectorAll('[data-pick-source]').forEach(b=>b.onclick=()=>{f.sourceTab.value=r.tabs[Number(b.dataset.pickSource)].name;closeModal();toast('Đã chọn tên tab.');});}catch(e){toast(e.message,true);}}
+
+function editUser(id,requestId=''){
+  let u=state.users.find(u=>u.id===id)||{status:'approved'};
+  modal(id?'Cập nhật cộng tác viên':'Thêm cộng tác viên',`<form id="user-form"><div class="formgrid" style="padding:0"><input name="id" type="hidden" value="${esc(id||'')}"><input name="requestId" type="hidden" value="${esc(requestId)}"><label class="field">Tên cộng tác viên<input name="name" required value="${esc(u.name||'')}"></label><label class="field">STT duy nhất<input name="stt" type="number" min="1" step="1" value="${esc(u.stt||'')}" required><small>Số này được ghi vào cột E khi cấp data.</small></label><label class="field full">Gmail<input name="email" type="email" required value="${esc(u.email||'')}"></label><label class="field full">Trạng thái<select name="status">${[['approved','Đã phê duyệt'],['pending','Chờ phê duyệt'],['rejected','Từ chối'],['locked','Đã khóa']].map(([v,t])=>`<option value="${v}" ${(requestId?v==='approved':u.status===v)?'selected':''}>${t}</option>`).join('')}</select></label><label class="check full"><input name="paused" type="checkbox" ${u.paused?'checked':''}>Tạm ngừng cấp data cho CTV này</label><label class="check full"><input name="confirmChange" type="checkbox">Xác nhận đổi STT khi CTV đã có STT trước đó</label><div class="controls full"><button class="btn primary" type="submit">Gán STT và lưu quyền truy cập</button><button class="btn" type="button" onclick="closeModal()">Hủy</button></div></div></form>`);
+  $('#user-form').onsubmit=async e=>{e.preventDefault();const f=e.target,p=Object.fromEntries(new FormData(f));p.paused=f.paused.checked;p.confirmChange=f.confirmChange.checked;await mutate('saveUser',p)};
+}
+
+function configPayload(){const f=$('#config-form'),p=Object.fromEntries(new FormData(f));['enabled','requirePhone','confirmWrites'].forEach(k=>p[k]=f[k].checked);return p}
+async function saveConfig(e){e.preventDefault();await mutate('saveConfig',configPayload())}
+async function checkConnection(){const p=configPayload();try{const r=await api('checkConnection',{sheetUrl:p.sourceUrl,tab:p.sourceTab,source:true,owner:p.owner});toast(`Kết nối thành công: ${r.name}. ${r.message}`)}catch(e){toast(e.message,true)}}
+
+function detail(id){
+  const t=state.history.find(t=>t.id===id);if(!t)return;
+  const admin=session?.role==='admin';
+  modal('Chi tiết lượt cấp data',`<div class="detail">Mã: ${esc(t.id)}<br>Thời gian: ${date(t.created)}<br>CTV: ${esc(t.name)} · STT ${esc(t.stt)}<br>Số lượng: ${t.actual} / ${t.requested}<br>Trạng thái: ${badge(t.state)}</div>${admin&&t.state==='Completed'?`<div class="note" style="margin-top:18px">Thu hồi toàn bộ ${t.actual} data trong lượt này, bao gồm các dòng đã liên hệ. Data sẽ bị ẩn khỏi CTV.</div><label class="check" style="margin:18px 0"><input id="return-confirm" type="checkbox">Tôi xác nhận thu hồi toàn bộ lượt data này</label><button class="btn danger" id="return-btn" onclick="returnBatch('${esc(t.id)}')">Thu hồi ${t.actual} data</button>`:''}${admin&&['Pending','Needs Recovery','Returning'].includes(t.state)?`<div class="note" style="margin:18px 0">Tiếp tục cùng giao dịch.</div><button class="btn primary" onclick="recoverBatch('${esc(t.id)}')">${t.state==='Returning'?'Tiếp tục thu hồi':'Kiểm tra và phục hồi'}</button>`:''}`);
+}
+
+async function claim(){
+  if(busy)return;
+  const btn=$('#claimbtn');
+  try{
+    busy=true;if(btn){btn.disabled=true;btn.textContent='Đang cấp data...';}
+    const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
+    await refresh(true);
+    if(r.item)openDataWorkspace(r.item);
+  }catch(e){toast(e.message,true);await refresh(true);}finally{busy=false;}
+}
+async function openCurrentUncontacted(){
+  const r=await api('dataList',{offset:0,statusFilter:'Chưa liên hệ'});
+  if(r.items&&r.items.length){openDataWorkspace(r.items[0]);}
+  else{toast('Không còn data Chưa liên hệ.');await refresh(true);}
+}
+function copyPhone(val){
+  if(navigator.clipboard)navigator.clipboard.writeText(val).catch(()=>copyTextFallback(val));
+  else copyTextFallback(val);
+  toast('Đã sao chép SĐT: '+val);
+}
+function openDataWorkspace(item){
+  const labels=['Thông tin liên hệ','SĐT giao hàng','SĐT chuẩn hóa','Thông tin con'];
+  modal('Làm việc với Data khách hàng',`
+    <div class="focus-grid">
+      ${item.values.map((v,idx)=>`<div class="focus-item"><span>${labels[idx]||'Thông tin'}</span><strong>${esc(v)}${idx===1?`<button type="button" class="copy-pill" onclick="copyPhone('${esc(v)}')">Sao chép</button>`:''}</strong></div>`).join('')}
+    </div>
+    <form id="workspace-form">
+      <div class="formgrid" style="padding:0">
+        <div class="field full">
+          <span>Trạng thái liên hệ <small class="muted">(bắt buộc chọn Đã liên hệ hoặc Không có Zalo để qua data tiếp theo)</small></span>
+          <input type="hidden" name="status" id="ws-status" value="${esc(item.status)}">
+          <div class="status-pills" id="ws-pills">
+            ${['Chưa liên hệ','Đã liên hệ','Không có Zalo'].map(st=>`<button type="button" class="status-pill ${item.status===st?'active':''}" data-val="${esc(st)}">${esc(st)}</button>`).join('')}
+          </div>
+        </div>
+        <label class="field">Tên Zalo<input name="zalo" maxlength="200" value="${esc(item.zalo||'')}" placeholder="Nhập tên Zalo khách hàng"></label>
+        <label class="field">Link Facebook<input name="facebook" type="url" value="${esc(item.facebook||'')}" placeholder="https://www.facebook.com/..."></label>
+        <label class="field full">Ghi chú<textarea name="notes" rows="3" maxlength="2000" placeholder="Ví dụ: Đã kết bạn Zalo, hẹn gọi lại lúc 19h...">${esc(item.notes||'')}</textarea></label>
+        <div class="note full" id="ws-hint">${item.status==='Chưa liên hệ'?'Vui lòng chuyển trạng thái sang <b>Đã liên hệ</b> hoặc <b>Không có Zalo</b> để mở khóa nút <b>Tiếp theo →</b>.':'Đã đủ điều kiện! Bấm <b>Tiếp theo →</b> để lưu và nhận ngay data mới.'}</div>
+        <div class="controls full" style="justify-content:space-between;flex-wrap:wrap">
+          <div class="controls">
+            <button type="button" class="btn" id="ws-save-close">Lưu & Đóng</button>
+            <button type="button" class="btn" onclick="closeModal()">Đóng</button>
+          </div>
+          <button type="submit" class="btn primary" id="ws-next-btn" ${item.status==='Chưa liên hệ'?'disabled':''}>Tiếp theo →</button>
+        </div>
+      </div>
+    </form>
+  `,true);
+  const f=$('#workspace-form'),statusInput=$('#ws-status'),nextBtn=$('#ws-next-btn'),hint=$('#ws-hint');
+  $('#ws-pills').querySelectorAll('.status-pill').forEach(btn=>{
+    btn.onclick=()=>{
+      const val=btn.dataset.val;
+      statusInput.value=val;
+      $('#ws-pills').querySelectorAll('.status-pill').forEach(b=>b.classList.toggle('active',b===btn));
+      const canNext=val==='Đã liên hệ'||val==='Không có Zalo';
+      nextBtn.disabled=!canNext;
+      hint.innerHTML=canNext?'Đã đủ điều kiện! Bấm <b>Tiếp theo →</b> để lưu và nhận ngay data mới.':'Vui lòng chuyển trạng thái sang <b>Đã liên hệ</b> hoặc <b>Không có Zalo</b> để mở khóa nút <b>Tiếp theo →</b>.';
+    };
+  });
+  $('#ws-save-close').onclick=async()=>{
+    const payload={id:item.id,version:item.version,...Object.fromEntries(new FormData(f))};
+    await mutate('updateData',payload);
+  };
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const st=statusInput.value;
+    if(st!=='Đã liên hệ'&&st!=='Không có Zalo'){toast('Phải chuyển trạng thái sang Đã liên hệ hoặc Không có Zalo trước.',true);return;}
+    nextBtn.disabled=true;nextBtn.textContent='Đang lưu & tải data mới...';
+    try{
+      await api('updateData',{id:item.id,version:item.version,...Object.fromEntries(new FormData(f))});
+      const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
+      await refresh(true);
+      if(r.item){toast('Đã lưu! Đang hiển thị data tiếp theo.');openDataWorkspace(r.item);}
+    }catch(err){toast(err.message,true);nextBtn.disabled=false;nextBtn.textContent='Tiếp theo →';}
+  };
+}
+async function claimFromDataPage(btn){
+  if(busy)return;
+  try{
+    busy=true;if(btn){btn.disabled=true;btn.textContent='Đang cấp 1 data...';}
+    const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
+    await refresh(true);
+    if(r.item)openDataWorkspace(r.item);
+  }catch(e){toast(e.message,true)}finally{busy=false;}
+}
+
+function notifications(){toast(`${(state.requests||state.users).filter(u=>u.status==='pending').length} yêu cầu truy cập đang chờ duyệt.`)}
+let ctvClicks=[];
+async function sha256Hex(str){
+  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function secretCtvClick(e){
+  e.stopPropagation();
+  const now=Date.now();
+  ctvClicks=ctvClicks.filter(t=>now-t<2500);
+  ctvClicks.push(now);
+  if(ctvClicks.length>=3){ctvClicks=[];openSecretCtvLogin();}
+}
+function secretLogin(){const now=Date.now();clicks=clicks.filter(t=>now-t<2200);clicks.push(now);if(clicks.length>=4){clicks=[];login(true)}}
+function storeSession(){persistentStore.setItem('ctv.session',JSON.stringify(session));}
+const footerHtml=`<div class="loginfoot copyright" onclick="secretLogin()">© 2026 CTV Data Management. <span onclick="secretCtvClick(event)">All</span> rights reserved.</div>`;
+
+function openSecretCtvLogin(){
+  adminLogin=false;
+  document.body.classList.add('auth-only');
+  $('#login-root').innerHTML=`<div class="loginpage"><div class="loginbox"><div class="brand"><div class="brandmark">${icon('box')}</div><div><strong>CTV DATA.</strong><small>MANAGEMENT</small></div></div><h1>Đăng nhập quản trị viên</h1><p class="subtitle">Nhập email và mật khẩu quản trị để tiếp tục.</p><form id="secret-ctv-form" autocomplete="off"><label class="field">Email<input id="sctv-email" name="email" type="email" placeholder="Nhập email" autocomplete="off" required></label><label class="field">Mật khẩu<input id="sctv-password" name="password" type="password" placeholder="Nhập mật khẩu" autocomplete="new-password" required></label><button class="btn primary" id="sctv-submit" style="width:100%">Đăng nhập</button><p id="sctv-error" class="access-note" role="alert" style="color:#c34863;display:none"></p></form><button type="button" class="linkbutton" style="width:100%;margin-top:18px" onclick="login(false)">Quay lại</button></div>${footerHtml}</div>`;
+  $('#secret-ctv-form').onsubmit=async e=>{
+    e.preventDefault();
+    const btn=$('#sctv-submit');btn.disabled=true;btn.textContent='Đang xác thực...';$('#sctv-error').style.display='none';
+    try{
+      session=await api('ctvPasswordLogin',{email:$('#sctv-email').value,password:$('#sctv-password').value});
+      $('#sctv-password').value='';
+      storeSession();document.body.classList.remove('auth-only');$('#login-root').innerHTML='';page='overview';await refresh(true);
+    }catch(err){
+      $('#sctv-error').textContent=err.message;$('#sctv-error').style.display='block';$('#sctv-password').value='';
+      btn.disabled=false;btn.textContent='Đăng nhập';
+    }
+  };
+}
+
+function login(admin=false){
+  adminLogin=admin;
+  document.body.classList.add('auth-only');
+  if(admin){
+    $('#login-root').innerHTML=`<div class="loginpage"><div class="loginbox"><div class="brand"><div class="brandmark">${icon('shield')}</div><div><strong>CTV DATA.</strong><small>MANAGEMENT</small></div></div><h1>Đăng nhập quản trị viên</h1><p class="subtitle">Nhập email và mật khẩu quản trị để tiếp tục.</p><form id="admin-form" autocomplete="off"><label class="field">Địa chỉ Gmail<input id="admin-email" name="email" type="email" placeholder="Nhập Gmail quản trị" autocomplete="off" required></label><label class="field">Mật khẩu<input id="admin-password" name="password" type="password" placeholder="Nhập mật khẩu quản trị" autocomplete="current-password" required></label><button class="btn primary" id="admin-submit" style="width:100%">Đăng nhập quản trị</button><p id="admin-error" class="access-note" role="alert" style="color:#c34863;display:none"></p></form><button class="linkbutton" style="width:100%;margin-top:18px" onclick="login(false)">Quay lại trang CTV</button></div>${footerHtml}</div>`;
+    $('#admin-form').onsubmit=async e=>{
+      e.preventDefault();
+      const button=$('#admin-submit');button.disabled=true;button.textContent='Đang đăng nhập...';
+      try{
+        session=await api('adminLogin',{email:$('#admin-email').value,password:$('#admin-password').value});
+        storeSession();document.body.classList.remove('auth-only');$('#login-root').innerHTML='';page='overview';await refresh(true);
+      }catch(err){$('#admin-error').textContent=err.message;$('#admin-error').style.display='block';button.disabled=false;button.textContent='Đăng nhập quản trị';}
+    };
+    return;
+  }
+  $('#login-root').innerHTML=`<div class="loginpage"><div class="loginbox"><div class="brand"><div class="brandmark">${icon('mail')}</div><div><strong>CTV DATA.</strong><small>MANAGEMENT</small></div></div><h1>Đăng nhập CTV</h1><p class="subtitle">Gmail đã được duyệt có thể đăng nhập ngay. Tài khoản mới nhập thêm tên Zalo để quản trị viên phê duyệt.</p><form id="access-form" autocomplete="off"><label class="field">Tên CTV trên Zalo (tài khoản mới)<input id="access-name" name="zaloName" maxlength="100" placeholder="Chỉ cần nhập khi đăng ký lần đầu" autocomplete="off"></label><label class="field">Địa chỉ Gmail<input id="access-email" name="email" type="email" placeholder="tenban@gmail.com" autocomplete="off" required></label><button class="btn primary" id="access-submit">Đăng nhập / Gửi yêu cầu</button></form><div class="access-steps"><span>Gửi yêu cầu</span><span>QTV duyệt</span><span>Vào làm việc</span></div><p class="access-note">Gmail đã duyệt không cần xin quyền lại. Tên Zalo đã lưu được giữ nguyên. Không gửi email hay yêu cầu mã OTP.</p></div>${footerHtml}</div>`;
+  $('#access-form').onsubmit=async e=>{
+    e.preventDefault();
+    const button=$('#access-submit');button.disabled=true;button.textContent='Đang kiểm tra tài khoản...';
+    try{
+      const email=$('#access-email').value.replace(/\s/g,'').toLowerCase(),zaloName=$('#access-name').value.trim();
+      session={role:'ctv',email,zaloName,deviceToken:'demo-token'};
+      storeSession();
+      const a=await api('requestAccess',{email,zaloName,deviceToken:'demo-token'});
+      await showAccess(a);
+    }catch(err){toast(err.message,true);button.disabled=false;button.textContent='Đăng nhập / Gửi yêu cầu';}
+  };
+}
+
+async function showAccess(a){
+  if(a.status==='approved'){
+    session={...session,email:a.user.email,zaloName:a.user.zaloName||a.user.name};
+    storeSession();page='overview';
+    await refresh(true);
+    document.body.classList.remove('auth-only');$('#login-root').innerHTML='';
+    return;
+  }
+  document.body.classList.add('auth-only');
+  const pending=a.status==='pending';
+  $('#login-root').innerHTML=`<div class="loginpage"><div class="loginbox"><div class="brand"><div class="brandmark">${icon(pending?'clock':'shield')}</div><div><strong>CTV DATA.</strong><small>MANAGEMENT</small></div></div><h1>${pending?'Đang chờ phê duyệt':a.status==='locked'?'Tài khoản đã bị khóa':'Yêu cầu chưa được chấp nhận'}</h1><p class="subtitle">${esc(a.message)}</p><div class="access-summary"><strong>${esc(a.user.zaloName||a.user.name)}</strong><span>${esc(a.user.email)}</span></div><button class="btn primary" style="width:100%" onclick="checkAccess()">Kiểm tra trạng thái</button><button class="linkbutton" style="width:100%;margin-top:18px" onclick="session=null;persistentStore.removeItem('ctv.session');login(false)">Dùng Gmail khác</button></div>${footerHtml}</div>`;
+}
+
+async function checkAccess(){
+  if(!session)return;
+  const a=await api('accessStatus');
+  await showAccess(a);
+}
+
+async function reviewAccess(requestId,status){
+  if(status==='approved'){
+    const r=(state.requests||[]).find(r=>r.id===requestId);
+    if(r)editUser(r.userId,requestId);
+  }else await mutate('reviewRequest',{requestId,status});
+}
+
+let dataGeneration=0;
+let dataView={items:[],total:0,offset:0,loading:false,error:'',search:'',statusFilter:'processed'};
+function webDataPage(){
+  const isCtv=session?.role==='ctv';
+  const uncontactedCount=isCtv?(state.metrics.find(m=>m.id===state.user?.id)?.uncontacted||0):0;
+  const canClaimNext=isCtv&&uncontactedCount===0&&state.config.enabled&&state.user?.stt&&!state.user?.paused&&!pendingAllocation();
+  const statusOpt=isCtv?dataView.statusFilter:(dataView.statusFilter==='processed'?'all':dataView.statusFilter);
+  return pagehead(isCtv?'Data đã liên hệ':'Data của đội ngũ',isCtv?'Hiển thị tất cả data bạn đã liên hệ/xử lý. Tìm kiếm nhanh theo SĐT, tên Zalo, link Facebook...':'Cập nhật liên hệ, Zalo, Facebook và ghi chú riêng cho từng data.',`${canClaimNext?`<button class="btn primary" onclick="claimFromDataPage(this)">${icon('plus')} Nhận 1 data</button>`:''}${isCtv&&uncontactedCount>0?`<button class="btn primary" onclick="openCurrentUncontacted()">${icon('box')} Mở data chưa liên hệ</button>`:''}<button class="btn" onclick="loadWebData(dataView.offset)">Làm mới</button>`)+`<div class="panel"><div class="panelhead" style="flex-wrap:wrap"><h2>${dataView.loading?'Đang tải data…':fmt(dataView.total)+' data'}</h2><div class="tabletools" style="flex-wrap:wrap"><label class="search">${icon('search')}<input style="width:230px" aria-label="Tìm data" placeholder="Tìm SĐT, tên Zalo, Facebook..." value="${esc(dataView.search)}" oninput="dataView.search=this.value;loadWebData(0,true)"></label><select aria-label="Lọc trạng thái data" onchange="dataView.statusFilter=this.value;loadWebData(0)">${isCtv?`<option value="processed" ${statusOpt==='processed'?'selected':''}>Đã xử lý (Đã liên hệ / Không Zalo)</option>`:`<option value="all" ${statusOpt==='all'?'selected':''}>Tất cả trạng thái</option>`}<option value="Đã liên hệ" ${statusOpt==='Đã liên hệ'?'selected':''}>Đã liên hệ</option><option value="Không có Zalo" ${statusOpt==='Không có Zalo'?'selected':''}>Không có Zalo</option><option value="Chưa liên hệ" ${statusOpt==='Chưa liên hệ'?'selected':''}>Chưa liên hệ</option>${isCtv?`<option value="all" ${statusOpt==='all'?'selected':''}>Tất cả data</option>`:''}</select>${!isCtv?`<select aria-label="Lọc data theo CTV" onchange="filter=this.value;loadWebData(0)"><option value="all">Tất cả CTV</option>${state.users.map(u=>`<option value="${esc(u.id)}" ${filter===u.id?'selected':''}>STT ${esc(u.stt||'—')} — ${esc(u.name)}</option>`).join('')}</select>`:''}</div></div>${dataView.error?`<div class="alert">${esc(dataView.error)}</div>`:''}<div class="tablewrap"><table class="customer-values"><thead><tr>${session?.role==='admin'?'<th>CTV</th>':''}<th>Thông tin liên hệ</th><th>SĐT giao hàng</th><th>SĐT chuẩn hóa</th><th>Thông tin con</th><th>Trạng thái</th><th>Tên Zalo</th><th>Facebook</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${dataView.items.map(i=>`<tr>${session?.role==='admin'?`<td>STT ${esc(i.stt)}<br>${esc(i.name)}</td>`:''}${i.values.map(v=>`<td>${esc(v)}</td>`).join('')}<td>${badge(i.status==='Đã liên hệ'?'approved':i.status==='Không có Zalo'?'locked':'pending').replace(/>[^<]+</,'>'+esc(i.status)+'<')}</td><td>${esc(i.zalo||'—')}</td><td>${i.facebook?`<a href="${esc(i.facebook)}" target="_blank" rel="noopener">${esc(i.facebook)}</a>`:'—'}</td><td class="data-note">${esc(i.notes||'—')}</td><td><button class="linkbutton" onclick="editData('${esc(i.id)}')">Cập nhật</button></td></tr>`).join('')}</tbody></table></div>${!dataView.items.length&&!dataView.loading?empty('Không tìm thấy data phù hợp',dataView.search?'Thử từ khóa khác (SĐT, tên Zalo, link Facebook hoặc ghi chú).':'Data sau khi liên hệ sẽ hiển thị tại đây.'):''}<div class="tablebottom"><span>${dataView.total?dataView.offset+1:0}–${dataView.offset+dataView.items.length} / ${dataView.total}</span><div class="controls"><button class="btn" onclick="loadWebData(dataView.offset-50)" ${dataView.offset===0?'disabled':''}>Trang trước</button><button class="btn" onclick="loadWebData(dataView.offset+50)" ${dataView.offset+50>=dataView.total?'disabled':''}>Trang sau</button></div></div></div>`;
+}
+
+async function loadWebData(offset=0,keepFocus=false){
+  const generation=++dataGeneration;dataView.loading=true;dataView.error='';
+  const pos=keepFocus?document.activeElement?.selectionStart:null;
+  if(page==='data'&&!keepFocus){dataView.items=[];render();}
+  try{
+    const sf=session?.role==='ctv'?dataView.statusFilter:(dataView.statusFilter==='processed'?'all':dataView.statusFilter);
+    const r=await api('dataList',{offset:Math.max(0,offset),userId:filter==='all'?undefined:filter,search:dataView.search,statusFilter:sf});
+    if(generation===dataGeneration)Object.assign(dataView,r);
+  }
+  catch(e){if(generation===dataGeneration)dataView.error=e.message;}
+  finally{
+    if(generation===dataGeneration){
+      dataView.loading=false;
+      if(page==='data'){
+        render();
+        if(keepFocus){const inp=$('[aria-label="Tìm data"]');if(inp){inp.focus();if(pos!=null)inp.setSelectionRange(pos,pos);}}
+      }
+    }
+  }
+}
+
+async function viewUserData(id){filter=id;page='data';render();await loadWebData(0);}
+
+function editData(id){
+  const i=dataView.items.find(i=>i.id===id);if(!i)return;
+  modal('Cập nhật liên hệ',`<form id="data-form"><div class="formgrid" style="padding:0"><div class="note full">${i.values.map(esc).join('<br>')}</div><label class="field full">Tình trạng liên hệ<select name="status">${['Chưa liên hệ','Đã liên hệ','Không có Zalo'].map(v=>`<option ${i.status===v?'selected':''}>${v}</option>`).join('')}</select></label><label class="field full">Tên Zalo<input name="zalo" maxlength="200" value="${esc(i.zalo)}"></label><label class="field full">Link Facebook<input name="facebook" type="url" value="${esc(i.facebook)}" placeholder="https://www.facebook.com/..."></label><label class="field full">Ghi chú<textarea name="notes" rows="4" maxlength="2000" placeholder="Ví dụ: Khách hẹn gọi lại sau 19h">${esc(i.notes||'')}</textarea><small>Tối đa 2.000 ký tự. Ghi chú được lưu cùng data trên web.</small></label><div class="controls full"><button class="btn primary" type="submit">Lưu cập nhật</button><button class="btn" type="button" onclick="closeModal()">Hủy</button></div></div></form>`);
+  $('#data-form').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('[type=submit]');b.disabled=true;try{await mutate('updateData',{id:i.id,version:i.version,...Object.fromEntries(new FormData(e.target))});}finally{b.disabled=false;}};
+}
+
+async function returnBatch(id){if(!$('#return-confirm')?.checked){toast('Hãy xác nhận thu hồi toàn bộ lượt data.',true);return;}const b=$('#return-btn');b.disabled=true;try{await mutate('returnData',{id});}finally{if(b.isConnected)b.disabled=false;}}
+async function recoverBatch(id){await mutate('recover',{id});}
+
+let attendanceView={date:'',data:null,loading:false,error:''},attendanceGeneration=0;
+const attendanceLabels={present:'Đã điểm danh',leave:'Nghỉ đã duyệt',pending:'Chờ duyệt nghỉ',absent:'Chưa điểm danh'};
+function dayLabel(s){return s?new Date(s+'T00:00:00Z').toLocaleDateString('vi-VN',{timeZone:'UTC'}):'—'}
+function attendanceBadge(status){return `<span class="tag ${status==='present'||status==='leave'?'approved':status==='pending'?'pending':''}">${esc(attendanceLabels[status]||status)}</span>`}
+function leaveBadge(status){return status==='cancelled'?'<span class="tag">Đã hủy</span>':badge(status)}
+
+function attendanceOverview(){
+  const a=state.attendance;if(!a)return '';
+  if(session?.role==='ctv'){
+    const row=a.rows[0];
+    return `<div class="panel attendance-overview"><div class="panelhead"><div><h2>Điểm danh hôm nay · ${dayLabel(a.today)}</h2><p>${row?.checkedInAt?'Đã ghi nhận lúc '+date(row.checkedInAt):row?.leave?'Bạn có đơn nghỉ cho hôm nay.':'Bấm điểm danh khi bạn bắt đầu làm việc.'}</p></div>${attendanceBadge(row?.status||'absent')}</div><div class="attendance-actions">${!row?.checkedInAt&&!row?.leave?'<button class="btn primary" onclick="runAttendance(\'checkIn\',{},this)">Điểm danh hôm nay</button>':''}<button class="btn" onclick="openLeaveForm()">Xin nghỉ</button><button class="linkbutton" onclick="go('attendance')">Lịch sử điểm danh và đơn nghỉ</button></div></div>`;
+  }
+  return `<div class="panel attendance-overview"><div class="panelhead"><div><h2>Đội ngũ hôm nay · ${dayLabel(a.today)}</h2><p>Điểm danh do CTV tự xác nhận. Chưa điểm danh chưa có nghĩa là nghỉ.</p></div><button class="btn" onclick="go('attendance')">Xem chấm công${a.pendingRequests?' · '+a.pendingRequests+' đơn chờ duyệt':''}</button></div>${attendanceStats(a)}${attendanceTable(a.rows)}</div>`;
+}
+
+function attendanceStats(a){return `<div class="attendance-stats">${Object.entries(attendanceLabels).map(([key,label])=>`<div><strong>${fmt(a.summary[key])}</strong><span>${label}</span></div>`).join('')}</div>`}
+function attendanceTable(rows){return `<div class="tablewrap"><table><thead><tr><th>STT</th><th>Cộng tác viên</th><th>Trạng thái</th><th>Giờ điểm danh</th><th>Thông tin nghỉ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.stt)}</td><td><strong>${esc(r.name)}</strong></td><td>${attendanceBadge(r.status)}</td><td>${date(r.checkedInAt)}</td><td class="attendance-text">${r.leave?`${dayLabel(r.leave.start_date)} – ${dayLabel(r.leave.end_date)} (${r.leave.days} ngày)${r.leave.reason?'<br>'+esc(r.leave.reason):''}`:'—'}</td></tr>`).join('')}</tbody></table></div>${rows.length?'':empty('Chưa có CTV đã được duyệt','CTV có STT và được duyệt sẽ hiện ở đây.','users')}`}
+
+function leaveRequestsTable(a,isAdmin){
+  return `<div class="panel"><div class="panelhead"><div><h2>${isAdmin?'Đơn xin nghỉ':'Đơn xin nghỉ của tôi'}</h2><p>Đơn đang chờ duyệt được xếp trước · tối đa 200 đơn gần nhất</p></div>${isAdmin?`<span class="tag pending">${a.pendingRequests} chờ duyệt</span>`:'<button class="btn primary" onclick="openLeaveForm()">Xin nghỉ</button>'}</div><div class="tablewrap"><table><thead><tr>${isAdmin?'<th>CTV</th>':''}<th>Từ ngày</th><th>Đến hết ngày</th><th>Số ngày</th><th>Lý do (tùy chọn)</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>${a.requests.map(l=>`<tr>${isAdmin?`<td><strong>${esc(l.name)}</strong><br>STT ${esc(l.stt||'—')}</td>`:''}<td>${dayLabel(l.start_date)}</td><td>${dayLabel(l.end_date)}</td><td>${l.days} ngày</td><td class="attendance-text">${esc(l.reason||'Không ghi lý do')}</td><td>${leaveBadge(l.status)}</td><td><div class="rowactions">${isAdmin&&l.status==='pending'?`<button class="btn primary" onclick="runAttendance('reviewLeave',{id:'${esc(l.id)}',version:${l.version},status:'approved'},this)">Duyệt</button><button class="btn danger" onclick="runAttendance('reviewLeave',{id:'${esc(l.id)}',version:${l.version},status:'rejected'},this)">Từ chối</button>`:!isAdmin&&['pending','approved'].includes(l.status)&&l.start_date>=a.today?`<button class="linkbutton" onclick="confirmCancelLeave('${esc(l.id)}',${l.version})">Hủy đơn</button>`:'—'}</div></td></tr>`).join('')}</tbody></table></div>${a.requests.length?'':empty('Chưa có đơn xin nghỉ','Chỉ cần chọn ngày bắt đầu và số ngày nghỉ.','calendar')}</div>`;
+}
+
+function attendancePage(){
+  const isAdmin=session?.role==='admin',a=attendanceView.data||state.attendance;
+  return pagehead(isAdmin?'Chấm công cộng tác viên':'Điểm danh và xin nghỉ',isAdmin?'Xem theo ngày và duyệt đơn xin nghỉ của CTV.':'Điểm danh theo ngày. Xin nghỉ bằng ngày bắt đầu và số ngày nghỉ.',`<button class="btn" onclick="loadAttendance()">Làm mới</button>${!isAdmin?'<button class="btn primary" onclick="openLeaveForm()">Xin nghỉ</button>':''}`)+`<div class="controls attendance-date"><label class="field">Ngày xem<input type="date" aria-label="Ngày chấm công" value="${esc(attendanceView.date||a?.today||'')}" onchange="loadAttendance(this.value)"></label><button class="btn" onclick="loadAttendance(state.attendance.today)">Hôm nay</button></div>`+(attendanceView.error?`<div class="alert">${esc(attendanceView.error)}</div>`:'')+(attendanceView.loading?'<div class="note">Đang tải chấm công…</div>':!a?'':`${isAdmin?`<div class="panel attendance-overview"><div class="panelhead"><h2>Ngày ${dayLabel(a.date)}</h2></div>${attendanceStats(a)}${attendanceTable(a.rows)}</div>`:`<div class="panel attendance-overview"><div class="panelhead"><div><h2>Ngày ${dayLabel(a.date)}</h2><p>${a.rows[0]?.checkedInAt?'Điểm danh lúc '+date(a.rows[0].checkedInAt):'Điểm danh được ghi nhận theo giờ Việt Nam.'}</p></div>${attendanceBadge(a.rows[0]?.status||'absent')}</div>${a.date===a.today&&!a.rows[0]?.checkedInAt&&!a.rows[0]?.leave?'<div class="attendance-actions"><button class="btn primary" onclick="runAttendance(\'checkIn\',{},this)">Điểm danh hôm nay</button></div>':''}</div>`}${leaveRequestsTable(a,isAdmin)}${!isAdmin?`<div class="panel" style="margin-top:20px"><div class="panelhead"><h2>Lịch sử điểm danh</h2><span class="tag">60 ngày có điểm danh gần nhất</span></div><div class="tablewrap"><table><thead><tr><th>Ngày làm</th><th>Giờ điểm danh</th></tr></thead><tbody>${a.history.map(h=>`<tr><td>${dayLabel(h.work_date)}</td><td>${date(h.checked_in_at)}</td></tr>`).join('')}</tbody></table></div>${a.history.length?'':empty('Chưa có điểm danh','Bấm Điểm danh hôm nay khi bạn bắt đầu làm việc.','calendar')}</div>`:''}`);
+}
+
+async function loadAttendance(day){
+  attendanceView.date=day||attendanceView.date||state.attendance?.today;
+  const generation=++attendanceGeneration;attendanceView.loading=true;attendanceView.error='';if(page==='attendance')render();
+  try{const a=await api('attendanceDashboard',{date:attendanceView.date});if(generation===attendanceGeneration){attendanceView.data=a;if(a.date===a.today)state.attendance=a;}}
+  catch(e){if(generation===attendanceGeneration)attendanceView.error=e.message;}
+  finally{if(generation===attendanceGeneration){attendanceView.loading=false;if(page==='attendance')render();}}
+}
+
+async function runAttendance(action,p,button){if(button)button.disabled=true;try{const r=await api(action,p);toast(r.message);closeModal();attendanceView.data=null;await refresh(true);}catch(e){toast(e.message,true);}finally{if(button?.isConnected)button.disabled=false;}}
+
+function openLeaveForm(){
+  const today=state.attendance?.today||todayVN();
+  const requestId='lv-'+Date.now();
+  modal('Xin nghỉ theo ngày',`<form id="leave-form"><div class="formgrid" style="padding:0"><label class="field">Bắt đầu nghỉ từ ngày<input name="startDate" type="date" value="${today}" min="${today}" required></label><label class="field">Số ngày nghỉ<input name="days" type="number" value="1" min="1" max="366" step="1" required></label><p class="note full" id="leave-range"></p><label class="field full">Lý do <span class="muted">(tùy chọn)</span><textarea name="reason" rows="3" maxlength="1000" placeholder="Có thể để trống"></textarea></label><div class="controls full"><button class="btn primary" type="submit">Gửi đơn xin nghỉ</button><button class="btn" type="button" onclick="closeModal()">Hủy</button></div></div></form>`);
+  const f=$('#leave-form');
+  function updateRange(){const start=f.elements.startDate.value,n=Number(f.elements.days.value);$('#leave-range').textContent=start&&Number.isInteger(n)&&n>0&&n<=366?'Nghỉ từ '+dayLabel(start)+' đến hết '+dayLabel(new Date(Date.parse(start+'T00:00:00Z')+(n-1)*86400000).toISOString().slice(0,10))+' · '+n+' ngày.':'';}
+  f.oninput=updateRange;updateRange();
+  f.onsubmit=e=>{e.preventDefault();runAttendance('requestLeave',{...Object.fromEntries(new FormData(f)),requestId},f.querySelector('[type=submit]'));};
+}
+
+function confirmCancelLeave(id,version){modal('Hủy đơn xin nghỉ',`<p class="detail">Hủy toàn bộ đơn nghỉ này? Nếu bạn làm hôm nay, hãy điểm danh sau khi hủy đơn.</p><div class="controls"><button class="btn danger" onclick="runAttendance('cancelLeave',{id:'${esc(id)}',version:${version}},this)">Hủy đơn nghỉ</button><button class="btn" onclick="closeModal()">Giữ đơn</button></div>`);}
+
+$('#logout-btn').onclick=async()=>{
+  await api('logout');
+  session=null;persistentStore.removeItem('ctv.session');tabStore.removeItem('ctv.session');
+  state={metrics:[],users:[],history:[],config:{},audit:[]};
+  dataView={items:[],total:0,offset:0,loading:false,error:''};
+  render();login();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+if(session){
+  refresh(true);
+}else{
+  render();
+  login();
+}
+</script>
+</body>
+</html>
