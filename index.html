@@ -411,7 +411,7 @@ function buildAttendance(dateStr,currentUser){
   return {today,date:targetDate,summary,rows,requests,pendingRequests,history};
 }
 
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzhsNQxyyquH0o8FsFXwI7ynzXbgwJUSv4rVcOnfbiMPQ_8-wxfhpGHNVJp352rDAMA/exec';
+const GAS_API_URL = '';
 function getApiEndpoint(){return GAS_API_URL||persistentStore.getItem('ctv.gas.endpoint')||'';}
 async function remoteApi(endpoint,action,extra={}){
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,role:session?.role,sessionEmail:session?.email,...extra})});
@@ -507,6 +507,10 @@ async function api(action,extra={}){
     item.version=(item.version||1)+1;
     saveDB(db);
     return {message:'Đã lưu cập nhật liên hệ.'};
+  }
+  if(action==='saveAndNext'){
+    mutateLocal('updateData',extra);
+    return mutateLocal('allocate',{quantity:1,requestId:extra.requestId});
   }
   if(action==='allocate'){
     if(!currentUser||currentUser.status!=='approved'||!currentUser.stt)throw Error('Tài khoản chưa được duyệt hoặc chưa có STT.');
@@ -857,9 +861,10 @@ async function claim(){
   try{
     busy=true;if(btn){btn.disabled=true;btn.textContent='Đang cấp data...';}
     const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
-    await refresh(true);
+    busy=false;
     if(r.item)openDataWorkspace(r.item);
-  }catch(e){toast(e.message,true);await refresh(true);}finally{busy=false;}
+    refresh(true);
+  }catch(e){busy=false;toast(e.message,true);refresh(true);}
 }
 async function openCurrentUncontacted(){
   const r=await api('dataList',{offset:0,statusFilter:'Chưa liên hệ'});
@@ -921,10 +926,9 @@ function openDataWorkspace(item){
     if(st!=='Đã liên hệ'&&st!=='Không có Zalo'){toast('Phải chuyển trạng thái sang Đã liên hệ hoặc Không có Zalo trước.',true);return;}
     nextBtn.disabled=true;nextBtn.textContent='Đang lưu & tải data mới...';
     try{
-      await api('updateData',{id:item.id,version:item.version,...Object.fromEntries(new FormData(f))});
-      const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
-      await refresh(true);
+      const r=await api('saveAndNext',{id:item.id,version:item.version,...Object.fromEntries(new FormData(f)),requestId:'tx-'+Date.now()});
       if(r.item){toast('Đã lưu! Đang hiển thị data tiếp theo.');openDataWorkspace(r.item);}
+      refresh(true);
     }catch(err){toast(err.message,true);nextBtn.disabled=false;nextBtn.textContent='Tiếp theo →';}
   };
 }
@@ -933,9 +937,10 @@ async function claimFromDataPage(btn){
   try{
     busy=true;if(btn){btn.disabled=true;btn.textContent='Đang cấp 1 data...';}
     const r=await api('allocate',{quantity:1,requestId:'tx-'+Date.now()});
-    await refresh(true);
+    busy=false;
     if(r.item)openDataWorkspace(r.item);
-  }catch(e){toast(e.message,true)}finally{busy=false;}
+    refresh(true);
+  }catch(e){busy=false;toast(e.message,true)}
 }
 
 function notifications(){toast(`${(state.requests||state.users).filter(u=>u.status==='pending').length} yêu cầu truy cập đang chờ duyệt.`)}
