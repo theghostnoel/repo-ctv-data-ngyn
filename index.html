@@ -411,7 +411,7 @@ function buildAttendance(dateStr,currentUser){
   return {today,date:targetDate,summary,rows,requests,pendingRequests,history};
 }
 
-const GAS_API_URL = '';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbzhsNQxyyquH0o8FsFXwI7ynzXbgwJUSv4rVcOnfbiMPQ_8-wxfhpGHNVJp352rDAMA/exec';
 function getApiEndpoint(){return GAS_API_URL||persistentStore.getItem('ctv.gas.endpoint')||'';}
 async function remoteApi(endpoint,action,extra={}){
   const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,role:session?.role,sessionEmail:session?.email,...extra})});
